@@ -9,12 +9,12 @@ export default function PrivacyPolicy() {
       title="HiiiPower Privacy Policy"
       meta={
         <>
-          <strong className={legal.strong}>Effective date:</strong> November 17, 2026
+          <strong className={legal.strong}>Effective date:</strong> December 6, 2026
         </>
       }
     >
       <p className={legal.meta}>
-        <strong className={legal.strong}>Operator:</strong> HiiiPower (“we”, “us”, “our”)
+        <strong className={legal.strong}>Operator:</strong> HiiiPower Technologies Private Limited (“we”, “us”, “our”)
         <br />
         <strong className={legal.strong}>Contact / privacy requests:</strong> support@hiiipower.app
         <br />
@@ -72,7 +72,7 @@ export default function PrivacyPolicy() {
           <em>iPhone (TrueDepth / ARKit):</em> On iPhones with a TrueDepth (Face ID) camera, the check uses Apple’s TrueDepth camera and ARKit face tracking.
         </li>
         <li>
-          <em>Android (when available):</em> On Android, the check uses the front camera with on-device challenge prompts (such as blink, head turn, and smile) and an on-device passive anti-spoof model. There is no TrueDepth-equivalent hardware depth on most Android phones.
+          <em>Android:</em> On Android, the check uses the front camera with on-device challenge prompts (such as blink, head turn, and smile) and an on-device passive anti-spoof model. There is no TrueDepth-equivalent hardware depth on most Android phones.
         </li>
         <li>
           <em>Processed on your device only, never transmitted or stored:</em> camera frames, face position and orientation, and facial expression / landmark signals used only to confirm that a single, live person is present and completing a randomized on-screen challenge (and, on Android, on-device anti-spoof scoring). They are discarded as soon as the check ends. We never upload or store photos, video, depth maps, or face-mesh geometry.
@@ -109,7 +109,7 @@ export default function PrivacyPolicy() {
       </p>
       <ul className={legal.ul}>
         <li>
-          <strong className={legal.strong}>Database:</strong> HiiiPower’s own database on MongoDB Atlas, hosted on Amazon Web Services in the Mumbai, India region (ap-south-1). The template is stored only in encrypted form.
+          <strong className={legal.strong}>Database:</strong> HiiiPower’s own database on MongoDB Atlas, hosted on Amazon Web Services in Oregon, United States. The template is stored only in encrypted form.
         </li>
         <li>
           <strong className={legal.strong}>Application servers:</strong> our API servers on Render, hosted in the United States (Oregon). They decrypt the template in memory only to run the uniqueness comparison, and do not write it to disk or to logs.
@@ -128,18 +128,18 @@ export default function PrivacyPolicy() {
         <strong className={legal.strong}>2.3.7 Deletion.</strong> When you delete your account (<strong className={legal.strong}>Settings → Deactivate / Delete Account</strong>), your face template, template hash, liveness scores, and all liveness session and attempt records are permanently erased when the 30-day deletion grace period ends. Any reference to your account in other users’ liveness records is also removed. You can ask us to delete your face data at any time by emailing <strong className={legal.strong}>support@hiiipower.app</strong>. Deleting your face data this way also removes your verified status, and you may need to verify again to keep using features that require it.
       </p>
       <p className={legal.p}>
-        <strong className={legal.strong}>2.3.8 Consent.</strong> The face check runs only after you choose to start it and grant camera permission. You can revoke camera permission at any time in iOS Settings.
+        <strong className={legal.strong}>2.3.8 Consent.</strong> The face check runs only after you choose to start it and grant camera permission. You can revoke camera permission at any time in your phone’s settings.
       </p>
       <h3 className={legal.h3}>2.4 User-generated content</h3>
       <ul className={legal.ul}>
         <li>
-          Posts, captions, comments, likes, and direct messages (plaintext and/or encrypted, depending on feature; comments are currently plaintext)
+          Posts, captions, comments, and direct messages (plaintext and/or encrypted, depending on feature; comments are currently plaintext)
         </li>
         <li>
           Media you upload (stored on our servers and/or decentralized storage such as IPFS)
         </li>
         <li>
-          Location labels you attach to posts (for example city / place), when you choose to share them
+          A location label on every post, at the level you choose (place, city or country), and for some features an anonymised coordinate
         </li>
       </ul>
       <h3 className={legal.h3}>2.5 Location</h3>
@@ -185,7 +185,7 @@ export default function PrivacyPolicy() {
       </p>
       <ul className={legal.ul}>
         <li>
-          <strong className={legal.strong}>OAuth-based connections</strong> (for example Spotify or Google today) — encrypted access / refresh tokens, scopes, and derived or synced assets
+          <strong className={legal.strong}>OAuth-based connections</strong> (for example Spotify or Google today) — encrypted access / refresh tokens, scopes, and derived or synced assets. In a future version, all connections will move to archive uploads, and we’ll update this Policy then.
         </li>
         <li>
           <strong className={legal.strong}>Archive / guided export connections</strong> (for example Meta family platforms today) — uploaded archive files or summaries you provide, plus connection status (not OAuth tokens)
@@ -331,11 +331,11 @@ export default function PrivacyPolicy() {
         We may disclose information if required by law, to protect rights and safety, or in connection with a merger / acquisition (with notice where required).
       </p>
       <p className={legal.p}>
-        Public or decentralized publications (IPFS CIDs, on-chain commitments) may be visible to anyone with the relevant identifier and are outside ordinary “private database” controls.
+        Records of your posts (not the images), medals and achievements are anchored on a public blockchain. Public or decentralized publications (IPFS CIDs, on-chain commitments) may be visible to anyone with the relevant identifier and are outside ordinary “private database” controls.
       </p>
       <h2 className={legal.h2}>6. International transfers</h2>
       <p className={legal.p}>
-        Our database is hosted in India (AWS Mumbai region) and our application servers in the United States, so your data, including encrypted face templates, may be processed in countries other than your own. Where required, we use appropriate safeguards for cross-border transfers.
+        Our database and our application servers are both hosted in Oregon, United States, so your data, including encrypted face templates, may be processed in a country other than your own. Where required, we use appropriate safeguards for cross-border transfers.
       </p>
       <h2 className={legal.h2}>7. Retention</h2>
       <ul className={legal.ul}>
@@ -404,7 +404,7 @@ export default function PrivacyPolicy() {
       </p>
       <h2 className={legal.h2}>11. App Store privacy labels</h2>
       <p className={legal.p}>
-        We disclose data collection categories in Apple App Store Connect (and equivalent store listings) consistent with this Policy, including identifiers, contact info (email and, when you verify, phone number), contacts (when you use Find Friends), user content, location (if enabled), diagnostics, and sensitive info related to the face liveness check. These categories are linked to your account for app functionality and are not used for tracking.
+        We disclose data collection categories in Apple App Store Connect (and equivalent store listings) consistent with this Policy, including identifiers, contact info (email and, when you verify, phone number), contacts (when you use Find Friends), user content, location (if enabled), and sensitive info related to the face liveness check. These categories are linked to your account for app functionality and are not used for tracking.
       </p>
       <h2 className={legal.h2}>12. Changes</h2>
       <p className={legal.p}>
