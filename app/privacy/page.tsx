@@ -109,7 +109,7 @@ export default function PrivacyPolicy() {
       </p>
       <ul className={legal.ul}>
         <li>
-          <strong className={legal.strong}>Database:</strong> HiiiPower’s own database on MongoDB Atlas, hosted on Amazon Web Services in the Mumbai, India region (ap-south-1). The template is stored only in encrypted form.
+          <strong className={legal.strong}>Database:</strong> HiiiPower’s own database on MongoDB Atlas, hosted on Amazon Web Services in Oregon, United States. The template is stored only in encrypted form.
         </li>
         <li>
           <strong className={legal.strong}>Application servers:</strong> our API servers on Render, hosted in the United States (Oregon). They decrypt the template in memory only to run the uniqueness comparison, and do not write it to disk or to logs.
@@ -335,7 +335,7 @@ export default function PrivacyPolicy() {
       </p>
       <h2 className={legal.h2}>6. International transfers</h2>
       <p className={legal.p}>
-        Our database is hosted in India (AWS Mumbai region) and our application servers in the United States, so your data, including encrypted face templates, may be processed in countries other than your own. Where required, we use appropriate safeguards for cross-border transfers.
+        Our database and our application servers are both hosted in Oregon, United States, so your data, including encrypted face templates, may be processed in a country other than your own. Where required, we use appropriate safeguards for cross-border transfers.
       </p>
       <h2 className={legal.h2}>7. Retention</h2>
       <ul className={legal.ul}>
