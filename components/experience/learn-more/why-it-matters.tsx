@@ -44,11 +44,11 @@ const OUTCOMES: Outcome[] = [
     title: "Real trust",
     problem:
       "Bots, fake profiles, and brand accounts make it hard to know who you're actually talking to — or whether anything you see is real.",
-    how: "Every user is identity-verified. Posts are captured live from the camera and location-verified. What you see is what happened.",
+    how: "Every user passes a one-time face scan with a liveness check. Posts are captured live from the camera, and every post shows where it was taken. What you see is what happened.",
     principles: [
       "Verified humans only",
       "Live camera capture",
-      "Location-verified posts",
+      "Every post shows where it was taken, at the level you choose",
     ],
     cta: {
       text: "Can you tell AI from real? →",
@@ -59,7 +59,7 @@ const OUTCOMES: Outcome[] = [
     title: "Your data & privacy",
     problem:
       "Traditional platforms collect your behavior, sell it to advertisers, and bury privacy controls behind confusing settings.",
-    how: "You own your data. You control who sees it, export it, or delete it — and we never sell your information.",
+    how: "You own your data. You control who sees it and can delete it at any time — and we never sell your information.",
     principles: [
       "You own your data",
       "No ad tracking",

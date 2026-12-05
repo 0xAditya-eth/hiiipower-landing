@@ -52,7 +52,7 @@ function MomentsVisual() {
       <div className="relative h-40">
         <Image
           src="/golden-gate-park.jpg"
-          alt="Location-verified moment"
+          alt="Moment with its location label"
           fill
           className="object-cover"
         />
@@ -79,7 +79,7 @@ function PowerVisual() {
         { label: "Data ownership", value: "You" },
         { label: "Feed algorithm", value: "None" },
         { label: "Ad tracking", value: "Disabled" },
-        { label: "Public metrics", value: "Hidden" },
+        { label: "Public metrics", value: "None" },
       ].map((item) => (
         <div
           key={item.label}
@@ -103,7 +103,7 @@ const PILLARS = [
     description:
       "Every account on HiiiPower belongs to a verified human. No bots inflating engagement, no fake profiles catfishing your friends, no brand accounts hijacking your feed.",
     bullets: [
-      "One-time identity verification",
+      "One-time face scan with a liveness check",
       "No corporate or brand accounts",
       "Ad-free, people-only feed",
     ],
@@ -117,7 +117,7 @@ const PILLARS = [
       "Posts are captured live from your camera — not uploaded from a gallery of curated photos. What you see is what actually happened, where it actually happened.",
     bullets: [
       "Live camera capture only",
-      "Location-verified posts",
+      "Every post shows where it was taken, at the level you choose",
       "Zero filters or editing tools",
     ],
     visual: <MomentsVisual />,

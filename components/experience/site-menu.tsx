@@ -262,7 +262,7 @@ export function SiteMenu({ onJoin, triggerClassName }: SiteMenuProps) {
                     </div>
                   ))}
                   <p className="pt-1 text-[9px] text-muted/40">
-                    © {new Date().getFullYear()} HiiiPower Technologies
+                    © {new Date().getFullYear()} HiiiPower Technologies Private Limited
                   </p>
                 </motion.div>
               </div>

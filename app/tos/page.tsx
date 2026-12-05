@@ -7,10 +7,10 @@ export default function TermsOfService() {
     <LegalPageLayout
       eyebrow="Legal"
       title="Terms of Service"
-      meta="Effective date: October 14, 2026"
+      meta="Effective date: December 6, 2026"
     >
       <p className={legal.meta}>
-        <strong className={legal.strong}>Operator:</strong> HiiiPower
+        <strong className={legal.strong}>Operator:</strong> HiiiPower Technologies Private Limited
         (&ldquo;we&rdquo;, &ldquo;us&rdquo;, &ldquo;our&rdquo;)
         <br />
         <strong className={legal.strong}>Contact:</strong> support@hiiipower.app
@@ -371,14 +371,6 @@ export default function TermsOfService() {
         Child safety / CSAM:{" "}
         <strong className={legal.strong}>support@hiiipower.app</strong> (subject:
         Child safety / CSAM)
-      </p>
-
-      <hr className={legal.hr} />
-
-      <p className={legal.p} style={{ fontStyle: "italic" }}>
-        This document is a practical baseline for App Store / product launch. Have
-        counsel review before relying on it as final legal advice — especially the
-        child-safety / CSAM reporting section.
       </p>
     </LegalPageLayout>
   );

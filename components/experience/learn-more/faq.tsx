@@ -15,8 +15,8 @@ const FAQS = [
     a: "App Store and Google Play, now. You need an invite from someone already on HiiiPower.",
   },
   {
-    q: "How does identity verification work?",
-    a: "We use a one-time verification process to confirm you're a real human. We don't store unnecessary biometric data — just enough to prevent bots and fake accounts.",
+    q: "How does verification work?",
+    a: "A one-time face scan with a liveness check confirms you're a real, live person. Your face images never leave your phone. We keep only an encrypted numeric template to stop duplicate accounts, and it's erased when you delete your account.",
   },
   {
     q: "Is HiiiPower really ad-free?",
@@ -28,7 +28,7 @@ const FAQS = [
   },
   {
     q: "What about my data?",
-    a: "You own your data. You control who sees it, and you can export or delete it at any time. We don't sell your information to third parties.",
+    a: "You own your data. You control who sees it and can delete it at any time. We don't sell your information to third parties.",
   },
   {
     q: "Will there be likes and follower counts?",

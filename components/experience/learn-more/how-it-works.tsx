@@ -16,8 +16,8 @@ const STEPS = [
   },
   {
     step: "02",
-    title: "Verify your identity",
-    desc: "Complete a one-time human verification. No bots, no catfish — everyone on HiiiPower is real.",
+    title: "Verify you're human",
+    desc: "Take a one-time face scan with a liveness check. No bots, no catfish — everyone on HiiiPower is real.",
   },
   {
     step: "03",

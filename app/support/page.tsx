@@ -63,7 +63,7 @@ export default function SupportPage() {
       <hr className={legal.hr} />
 
       <p className="text-sm text-white/50">
-        <strong className={legal.strong}>Operator:</strong> HiiiPower
+        <strong className={legal.strong}>Operator:</strong> HiiiPower Technologies Private Limited
         <br />
         <strong className={legal.strong}>App:</strong> HiiiPower (
         <code className={legal.code}>com.hiiipower.social</code>)

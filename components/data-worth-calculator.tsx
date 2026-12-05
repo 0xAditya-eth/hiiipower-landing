@@ -517,9 +517,9 @@ https://www.hiiipower.app/your-worth`;
               <span className="font-semibold text-white">
                 you can stop them from extracting more
               </span>
-              . HiiiPower helps you take back control and start earning your
-              data&apos;s worth going forward. Join a social network where you
-              own your data, control your privacy, and keep the value you create.
+              . HiiiPower helps you take back control. Join a social network
+              where you own your data, control your privacy, and nothing you
+              share is sold.
             </p>
             <ResultsWaitlistActions utmContent="your-worth" />
           </div>

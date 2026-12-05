@@ -52,7 +52,7 @@ const ROWS: Row[] = [
     hiiipower: {
       headline: "Every account is a verified human",
       detail:
-        "One-time identity verification for every user. No bots, no fake accounts, no corporate or brand profiles. When you talk to someone, they're real.",
+        "A one-time face scan with a liveness check for every user. No bots, no fake accounts, no corporate or brand profiles. When you talk to someone, they're real.",
     },
   },
   {
@@ -63,9 +63,9 @@ const ROWS: Row[] = [
         "People upload old photos, apply filters, and stage moments. Location tags lie. Your feed is a highlight reel of things that often didn't happen the way they look.",
     },
     hiiipower: {
-      headline: "Live, unfiltered, location-verified",
+      headline: "Live, unfiltered, location-labelled",
       detail:
-        "Posts are captured in real time from the in-app camera — no gallery uploads, no filters, no editing. Every post is location-verified so you know it happened where they say it did.",
+        "Posts are captured in real time from the in-app camera — no gallery uploads, no filters, no editing. Every post carries a location label, and you choose place, city or country.",
     },
   },
   {
@@ -78,7 +78,7 @@ const ROWS: Row[] = [
     hiiipower: {
       headline: "You own your information",
       detail:
-        "Your data belongs to you. Control who sees it, export it, or delete it at any time. We don't sell your behavior to advertisers — because there are no ads.",
+        "Your data belongs to you. You control who sees it and can delete it at any time. We don't sell your behavior to advertisers — because there are no ads.",
     },
   },
   {

@@ -136,7 +136,7 @@ export function MomentsScreen() {
           </span>
           <div>
             <p className="text-[9px] font-medium text-zinc-500">Captured here</p>
-            <p className="text-[11px] font-bold tracking-tight">Golden Gate Park · SF</p>
+            <p className="text-[11px] font-bold tracking-tight">Himalayas, Nepal</p>
           </div>
         </div>
         <p className="text-[10px] text-white/60">No uploads · No edits · No filters</p>
