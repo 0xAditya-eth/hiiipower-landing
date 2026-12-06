@@ -84,6 +84,7 @@ export function Immersion() {
   const progressBarRef = React.useRef<HTMLDivElement>(null);
   const auraRef = React.useRef<HTMLDivElement>(null);
   const finaleCopyRef = React.useRef<HTMLDivElement>(null);
+  const finaleCtaRef = React.useRef<HTMLDivElement>(null);
 
   const vsRef = React.useRef<VirtualScroll | null>(null);
   const fxRef = React.useRef<CanvasFx | null>(null);
@@ -331,6 +332,13 @@ export function Immersion() {
           seg.id === "finale" ? smooth(clamp((L - 0.08) / 0.4, 0, 1)) : 0;
         finaleCopy.style.opacity = String(show);
         finaleCopy.style.transform = `translate3d(0, ${lerp(28, 0, show)}px, 0)`;
+        // Badges stay untappable (and out of tab order) until the finale is on screen
+        const cta = finaleCtaRef.current;
+        if (cta) {
+          const live = show > 0.5;
+          cta.style.pointerEvents = live ? "auto" : "none";
+          cta.inert = !live;
+        }
       }
 
       if (aura) {
@@ -493,7 +501,12 @@ export function Immersion() {
         <h2 className="font-display text-3xl font-semibold tracking-tight text-white sm:text-5xl">
           Ready to join the real world?
         </h2>
-        <div className="pointer-events-auto relative mx-auto mt-6 w-full max-w-xl sm:mt-8">
+        <div
+          ref={finaleCtaRef}
+          className="relative mx-auto mt-6 w-full max-w-xl sm:mt-8"
+          style={{ pointerEvents: "none" }}
+          inert
+        >
           <GetAppBlock utmContent="home" />
         </div>
       </div>
