@@ -7,6 +7,7 @@ export default function AiFreeSocialMediaPage() {
   return (
     <ContentPage
       slug={SLUG}
+      showQuizCard
       intro="Every feed you open now carries pictures nobody took. On HiiiPower, every post is a photo a verified person just shot with the app's camera. Here's how that works, and where its limits are."
     >
       <H2>Why your feed is filling up with AI</H2>

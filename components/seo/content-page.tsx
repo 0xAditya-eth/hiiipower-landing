@@ -56,16 +56,19 @@ export function A({ href, children }: { href: string; children: React.ReactNode 
 }
 
 /**
- * Shared frame for search landing pages: heading, body copy, a link to the
- * AI or Not quiz, and the download / waitlist block.
+ * Shared frame for search landing pages: heading, body copy, an optional
+ * AI or Not card, and the download / waitlist block.
  */
 export function ContentPage({
   slug,
   intro,
+  showQuizCard = false,
   children,
 }: {
   slug: string;
   intro: React.ReactNode;
+  /** Show the "Play AI or Not" card above the download block. */
+  showQuizCard?: boolean;
   children: React.ReactNode;
 }) {
   const page = getContentPage(slug);
@@ -90,6 +93,7 @@ export function ContentPage({
           <article className="mx-auto max-w-3xl">{children}</article>
         </section>
 
+        {showQuizCard ? (
         <section className="px-5 pb-8 sm:px-8 lg:px-12">
           <div className="mx-auto max-w-3xl rounded-2xl border border-white/10 bg-white/[0.03] p-6 sm:p-8">
             <p className="font-display text-lg font-semibold text-white sm:text-xl">
@@ -107,6 +111,7 @@ export function ContentPage({
             </Link>
           </div>
         </section>
+        ) : null}
 
         <section id="join" className="scroll-mt-24 px-5 py-20 sm:px-8 sm:py-24 lg:px-12">
           <div className="mx-auto max-w-3xl text-center">
