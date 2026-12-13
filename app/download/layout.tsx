@@ -1,27 +1,12 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 
-const title = "Get HiiiPower";
-const description =
-  "Real people. Live camera. No ads, no likes. Your data stays yours.";
-
-export const metadata: Metadata = {
-  title,
-  description,
-  openGraph: {
-    title,
-    description,
-    url: "https://www.hiiipower.app/download",
-    siteName: "HiiiPower",
-    locale: "en_US",
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title,
-    description,
-    creator: "@hiiipower_zk",
-  },
-};
+export const metadata: Metadata = pageMetadata({
+  path: "/download",
+  title: "Download HiiiPower for iPhone and Android",
+  description:
+    "Get HiiiPower on the App Store or Google Play. Sign up with your invite and start sharing with real friends.",
+});
 
 export default function DownloadLayout({
   children,

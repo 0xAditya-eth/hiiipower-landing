@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://hiiipower.app/sitemap.xml
+Sitemap: https://www.hiiipower.app/sitemap.xml
