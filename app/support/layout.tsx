@@ -1,23 +1,12 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Support | HiiiPower",
-  description: "Get help with HiiiPower. Contact our support team.",
-  openGraph: {
-    title: "Support | HiiiPower",
-    description: "Get help with HiiiPower. Contact our support team.",
-    url: "https://www.hiiipower.app/support",
-    siteName: "HiiiPower",
-    locale: "en_US",
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Support | HiiiPower",
-    description: "Get help with HiiiPower. Contact our support team.",
-    creator: "@hiiipower_zk",
-  },
-};
+export const metadata: Metadata = pageMetadata({
+  path: "/support",
+  title: "HiiiPower Support and Help",
+  description:
+    "Get help with your HiiiPower account, invites, the face check, privacy and safety. Contact support@hiiipower.app.",
+});
 
 export default function SupportLayout({
   children,

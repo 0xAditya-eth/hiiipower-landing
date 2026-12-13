@@ -1,31 +1,33 @@
 import type { Metadata } from "next";
+import {
+  ORGANIZATION_ID,
+  SITE_URL,
+  jsonLdHtml,
+  organizationJsonLd,
+  pageMetadata,
+} from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Find your data's worth.",
-  description: "What Big Tech made off your data.",
-  openGraph: {
-    title: "Find your data's worth.",
-    description: "What Big Tech made off your data.",
-    url: "https://www.hiiipower.app/your-worth",
-    siteName: "HiiiPower",
-    images: [
-      {
-        url: "/your-worth/opengraph-image",
-        width: 1200,
-        height: 630,
-        alt: "Find your data's worth. — What Big Tech made off your data.",
-      },
-    ],
-    locale: "en_US",
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Find your data's worth.",
-    description: "What Big Tech made off your data.",
-    images: ["/your-worth/opengraph-image"],
-    creator: "@hiiipower_zk",
-  },
+export const metadata: Metadata = pageMetadata({
+  path: "/your-worth",
+  title: "What Is My Data Worth? Free Personal Data Calculator",
+  description:
+    "Estimate how much tech platforms earn from your personal data, by country, years online and usage. Free calculator based on the PDAV framework.",
+});
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      name: "Personal Data Worth Calculator",
+      applicationCategory: "UtilitiesApplication",
+      browserRequirements: "Requires JavaScript",
+      url: `${SITE_URL}/your-worth`,
+      offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+      publisher: { "@id": ORGANIZATION_ID },
+    },
+    organizationJsonLd,
+  ],
 };
 
 export default function YourWorthLayout({
@@ -33,5 +35,13 @@ export default function YourWorthLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return children;
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml(jsonLd) }}
+      />
+      {children}
+    </>
+  );
 }
