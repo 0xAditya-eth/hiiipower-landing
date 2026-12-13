@@ -1,31 +1,19 @@
-/** Load a Google Font as ArrayBuffer for next/og (Satori). */
-export async function loadGoogleFont(
-  family: string,
-  weight: number
-): Promise<ArrayBuffer> {
-  const css = await fetch(
-    `https://fonts.googleapis.com/css2?family=${encodeURIComponent(family)}:wght@${weight}&display=swap`,
-    {
-      headers: {
-        // Request TTF/OTF — Satori does not support woff2.
-        "User-Agent":
-          "Mozilla/5.0 (Macintosh; U; Intel Mac OS X 10_6_8; de-at) AppleWebKit/533.21.1 (KHTML, like Gecko) Version/5.0.5 Safari/533.21.1",
-      },
-    }
-  ).then((res) => res.text());
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 
-  const match = css.match(/src: url\(([^)]+)\) format\('(opentype|truetype)'\)/);
-  if (!match?.[1]) {
-    throw new Error(`Failed to locate font file for ${family} ${weight}`);
-  }
-
-  return fetch(match[1]).then((res) => res.arrayBuffer());
-}
+// The OG images use static TTF files kept in the repo (Satori can't read
+// woff2). They are the same files Google Fonts serves for Syne 800 and
+// DM Sans 500; reading them locally means builds never fetch Google Fonts.
 
 export type OgFonts = {
   display: ArrayBuffer;
   body: ArrayBuffer;
 };
+
+async function loadFont(file: string): Promise<ArrayBuffer> {
+  const bytes = await readFile(join(process.cwd(), "assets/og-fonts", file));
+  return bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
+}
 
 let fontsPromise: Promise<OgFonts> | null = null;
 
@@ -33,8 +21,8 @@ let fontsPromise: Promise<OgFonts> | null = null;
 export function getOgFonts(): Promise<OgFonts> {
   if (!fontsPromise) {
     fontsPromise = Promise.all([
-      loadGoogleFont("Syne", 800),
-      loadGoogleFont("DM Sans", 500),
+      loadFont("Syne-800.ttf"),
+      loadFont("DMSans-500.ttf"),
     ]).then(([display, body]) => ({ display, body }));
   }
   return fontsPromise;

@@ -1,24 +1,22 @@
 import type { Metadata } from "next";
-import { Syne, DM_Sans } from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
 import { HOME_DESCRIPTION, HOME_TITLE, SITE_URL } from "@/lib/seo";
 
-const display = Syne({
+// All three fonts are self-hosted so builds never fetch Google Fonts (a fetch
+// that failed on Vercel). Each is the latin file Google served before, with
+// the same weights and CSS variables.
+const display = localFont({
   variable: "--font-display",
-  subsets: ["latin"],
-  weight: ["500", "600", "700", "800"],
+  src: [{ path: "./fonts/syne-latin-var.woff2", weight: "500 800", style: "normal" }],
 });
 
-const body = DM_Sans({
+const body = localFont({
   variable: "--font-body",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  src: [{ path: "./fonts/dm-sans-latin-var.woff2", weight: "400 700", style: "normal" }],
 });
 
-// Inter is self-hosted: Vercel builds fetching it from Google Fonts failed
-// intermittently. Same file Google serves for the latin subset (Inter 4.001,
-// variable weight), used by the AI or Not share image in weights 700 to 900.
+// Inter is used by the AI or Not share image in weights 700 to 900.
 const inter = localFont({
   variable: "--font-inter",
   src: [{ path: "./fonts/inter-latin-var.woff2", weight: "700 900", style: "normal" }],
