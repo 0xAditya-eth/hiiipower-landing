@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { parseHandle } from "@/lib/handles";
+import { appHandleTaken } from "@/lib/app-accounts";
 import {
-  appHandleTaken,
   getClaimConfig,
   releaseExpiredHolds,
   reservations,

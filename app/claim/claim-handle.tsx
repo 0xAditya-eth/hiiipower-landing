@@ -2,13 +2,8 @@
 
 import React from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { ExperienceShell } from "@/components/experience/experience-shell";
 import { HeroCascade } from "@/components/experience/motion";
-import { Button } from "@/components/ui/button";
-import { directStore } from "@/lib/device";
-import { APP_STORE_LISTING_URL } from "@/lib/app-store";
-import { PLAY_STORE_LISTING_URL } from "@/lib/play-store";
 import { HANDLE_MAX, parseEmail, parseHandle } from "@/lib/handles";
 
 type Mode = "off" | "test" | "live" | "demo";
@@ -60,8 +55,8 @@ const pillClass =
 const pillButtonClass =
   "shrink-0 rounded-full bg-zinc-900 px-4 py-2 text-xs font-semibold tracking-wide text-white transition hover:bg-zinc-800 disabled:opacity-60";
 
-export function ClaimHandle({ mode, priceLabel }: { mode: Mode; priceLabel: string }) {
-  const router = useRouter();
+export function ClaimHandle({ mode }: { mode: Mode }) {
+  const [priceLabel, setPriceLabel] = React.useState<string | null>(null);
   const [step, setStep] = React.useState<Step>({ kind: "pick" });
   const [handleInput, setHandleInput] = React.useState("");
   const [email, setEmail] = React.useState("");
@@ -69,6 +64,19 @@ export function ClaimHandle({ mode, priceLabel }: { mode: Mode; priceLabel: stri
   const [error, setError] = React.useState<string | null>(null);
 
   const open = mode !== "off";
+
+  React.useEffect(() => {
+    let cancelled = false;
+    fetch("/api/handles/price")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json: { label?: string } | null) => {
+        if (!cancelled && json?.label) setPriceLabel(json.label);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   async function onCheck(e: React.FormEvent) {
     e.preventDefault();
@@ -187,19 +195,6 @@ export function ClaimHandle({ mode, priceLabel }: { mode: Mode; priceLabel: stri
     }
   }
 
-  function onDownload() {
-    const store = directStore();
-    if (store === "ios") {
-      window.open(APP_STORE_LISTING_URL, "_blank", "noopener,noreferrer");
-      return;
-    }
-    if (store === "android") {
-      window.open(PLAY_STORE_LISTING_URL, "_blank", "noopener,noreferrer");
-      return;
-    }
-    router.push("/download");
-  }
-
   return (
     <ExperienceShell>
       <main>
@@ -222,8 +217,8 @@ export function ClaimHandle({ mode, priceLabel }: { mode: Mode; priceLabel: stri
               </h1>
               <p className="mx-auto mt-5 max-w-xl text-balance text-sm leading-relaxed text-white/50 sm:text-base">
                 {step.kind === "done"
-                  ? `Sign up in the app with ${step.email} and it'll be waiting for you.`
-                  : `No invite needed. Pay ${priceLabel} once and your @ is locked to your email.`}
+                  ? `It's locked to ${step.email}. You're also on the waitlist, and we'll invite you soon.`
+                  : `No invite needed. Pay ${priceLabel ?? "once"}${priceLabel ? " once" : ""} and your @ is locked to your email.`}
               </p>
             </HeroCascade>
 
@@ -283,12 +278,19 @@ export function ClaimHandle({ mode, priceLabel }: { mode: Mode; priceLabel: stri
                       aria-label="Email"
                       className={fieldClass}
                     />
-                    <button type="submit" disabled={busy} className={pillButtonClass}>
-                      {busy ? "…" : `Pay ${priceLabel}`}
+                    <button
+                      type="submit"
+                      disabled={busy || !priceLabel}
+                      className={pillButtonClass}
+                    >
+                      {busy ? "…" : priceLabel ? `Pay ${priceLabel}` : "Pay"}
                     </button>
                   </form>
-                  <p className="mt-4 max-w-sm text-balance text-xs leading-relaxed text-white/40">
-                    The handle can only be used by an account with this email. Check it
+                  <p className="mt-4 max-w-sm text-balance text-sm leading-relaxed text-white/80">
+                    You can&apos;t change your email or your handle after you pay.
+                  </p>
+                  <p className="mt-2 max-w-sm text-balance text-xs leading-relaxed text-white/40">
+                    Only an account with this email can use @{step.handle}, so check it
                     before you pay.
                   </p>
                 </>
@@ -297,15 +299,15 @@ export function ClaimHandle({ mode, priceLabel }: { mode: Mode; priceLabel: stri
               {error && <p className="mt-4 text-sm text-rose-300">{error}</p>}
 
               {step.kind === "done" && (
-                <Button type="button" size="lg" variant="secondary" onClick={onDownload}>
-                  Download the app
-                </Button>
+                <p className="max-w-sm text-balance text-sm leading-relaxed text-white/70">
+                  Your email and handle can&apos;t be changed.
+                </p>
               )}
 
               {step.kind !== "done" && (
                 <p className="mt-10 max-w-sm text-balance text-xs leading-relaxed text-white/40">
-                  One handle per email. Handles are 3 to 30 characters: letters, numbers
-                  and dots.{" "}
+                  One handle per email, and neither can be changed later. Handles are 3
+                  to 30 characters: letters, numbers and dots.{" "}
                   <Link href="/invite" className="underline decoration-white/20 underline-offset-4 hover:text-accent">
                     Need an invite instead?
                   </Link>

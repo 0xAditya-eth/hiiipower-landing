@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { parseEmail, parseHandle } from "@/lib/handles";
+import { appEmailHasAccount, appHandleTaken } from "@/lib/app-accounts";
+import { minorUnits, priceFor, requestCountry } from "@/lib/handle-pricing";
 import {
-  appHandleTaken,
   createRazorpayOrder,
   getClaimConfig,
   holdExpiry,
@@ -63,19 +64,32 @@ export async function POST(request: Request) {
       );
     }
 
-    const taken = await appHandleTaken(parsed.handle);
+    const [taken, hasAccount] = await Promise.all([
+      appHandleTaken(parsed.handle),
+      appEmailHasAccount(email),
+    ]);
     if (taken === true) {
       return NextResponse.json(
         { error: "That handle is already taken in the app." },
         { status: 409 }
       );
     }
-    if (taken === null && config.mode === "live") {
+    if (hasAccount === true) {
+      return NextResponse.json(
+        { error: "This email already has a HiiiPower account." },
+        { status: 409 }
+      );
+    }
+    if ((taken === null || hasAccount === null) && config.mode === "live") {
       return NextResponse.json(
         { error: "We couldn't check that handle. Try again." },
         { status: 503 }
       );
     }
+
+    // Price by the visitor's country, worked out here so the browser can't pick it.
+    const price = priceFor(requestCountry(request));
+    const amount = minorUnits(price);
 
     let insertedId;
     try {
@@ -85,8 +99,8 @@ export async function POST(request: Request) {
         email,
         status: "pending",
         active: true,
-        amount: config.amount,
-        currency: config.currency,
+        amount,
+        currency: price.currency,
         createdAt: new Date(),
         holdExpiresAt: holdExpiry(),
       });
@@ -103,8 +117,8 @@ export async function POST(request: Request) {
 
     try {
       const order = await createRazorpayOrder({
-        amount: config.amount,
-        currency: config.currency,
+        amount,
+        currency: price.currency,
         receipt: `handle_${insertedId.toString()}`,
         handle: parsed.handle,
       });

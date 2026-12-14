@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import {
+  addToWaitlist,
   getClaimConfig,
   markPaid,
   reservations,
@@ -48,6 +49,7 @@ export async function POST(request: Request) {
   try {
     const col = await reservations(config.mode);
     const result = await markPaid(col, orderId, payment.id, payment.amount);
+    if (result.ok) await addToWaitlist(config.mode, result.email);
     // Always answer 200 for a valid event so Razorpay doesn't retry forever.
     return NextResponse.json({ ok: true, result: result.ok ? "paid" : result.reason });
   } catch (err) {

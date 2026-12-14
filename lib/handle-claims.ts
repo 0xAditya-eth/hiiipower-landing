@@ -2,63 +2,49 @@ import crypto from "crypto";
 import type { Collection, Document } from "mongodb";
 import { getMongoDb } from "@/lib/mongodb";
 import { HOLD_MINUTES } from "@/lib/handles";
+import { appDbConfigured } from "@/lib/app-accounts";
 
 /**
  * Server-only helpers for paid handle claims.
  *
  * Payments go through Razorpay (Orders API + Standard Checkout). Test keys
  * (rzp_test_...) write to a separate collection, so test claims never block
- * a real handle. Live keys only take payments when HANDLE_CHECK_URL is set,
- * so the site can ask the app whether a handle is already taken.
+ * a real handle. Live keys only take payments once the app's database is
+ * connected (APP_USERS_COLLECTION), so the site can't sell a handle that an
+ * app account already has.
  */
 
 export type ClaimMode = "off" | "test" | "live";
 
 export type ClaimConfig = {
   mode: ClaimMode;
-  /** Why claims are off, for logs and the page. */
+  /** Why claims are off, for logs. */
   offReason?: string;
   keyId: string;
-  amount: number; // paise
-  currency: "INR";
-  priceLabel: string;
 };
-
-export function priceInr(): number {
-  const raw = Number(process.env.HANDLE_PRICE_INR || "99");
-  return Number.isFinite(raw) && raw >= 1 ? Math.round(raw) : 99;
-}
 
 export function getClaimConfig(): ClaimConfig {
   const keyId = process.env.RAZORPAY_KEY_ID || "";
   const keySecret = process.env.RAZORPAY_KEY_SECRET || "";
-  const inr = priceInr();
-  const base = {
-    keyId,
-    amount: inr * 100,
-    currency: "INR" as const,
-    priceLabel: `₹${inr}`,
-  };
 
   if (!process.env.MONGODB_URI) {
-    return { ...base, mode: "off", offReason: "MONGODB_URI is not set" };
+    return { keyId, mode: "off", offReason: "MONGODB_URI is not set" };
   }
   if (!keyId || !keySecret) {
-    return { ...base, mode: "off", offReason: "Razorpay keys are not set" };
+    return { keyId, mode: "off", offReason: "Razorpay keys are not set" };
   }
-  if (keyId.startsWith("rzp_test_")) return { ...base, mode: "test" };
+  if (keyId.startsWith("rzp_test_")) return { keyId, mode: "test" };
   if (keyId.startsWith("rzp_live_")) {
-    if (!process.env.HANDLE_CHECK_URL) {
+    if (!appDbConfigured()) {
       return {
-        ...base,
+        keyId,
         mode: "off",
-        offReason:
-          "Live keys need HANDLE_CHECK_URL so taken app handles aren't sold",
+        offReason: "Live keys need the app database (APP_USERS_COLLECTION)",
       };
     }
-    return { ...base, mode: "live" };
+    return { keyId, mode: "live" };
   }
-  return { ...base, mode: "off", offReason: "RAZORPAY_KEY_ID is not recognised" };
+  return { keyId, mode: "off", offReason: "RAZORPAY_KEY_ID is not recognised" };
 }
 
 export type ReservationStatus = "pending" | "paid" | "released" | "needs_refund";
@@ -119,30 +105,6 @@ export async function releaseExpiredHolds(
 
 export function holdExpiry(): Date {
   return new Date(Date.now() + HOLD_MINUTES * 60_000);
-}
-
-/**
- * Ask the app backend whether a handle is already taken by an account.
- * Returns null when no check is configured or the check failed.
- */
-export async function appHandleTaken(handle: string): Promise<boolean | null> {
-  const url = process.env.HANDLE_CHECK_URL;
-  if (!url) return null;
-  try {
-    const res = await fetch(`${url}?handle=${encodeURIComponent(handle)}`, {
-      headers: process.env.HANDLE_CHECK_TOKEN
-        ? { Authorization: `Bearer ${process.env.HANDLE_CHECK_TOKEN}` }
-        : undefined,
-      cache: "no-store",
-      signal: AbortSignal.timeout(4000),
-    });
-    if (!res.ok) return null;
-    const json = (await res.json()) as { available?: unknown };
-    if (typeof json.available !== "boolean") return null;
-    return !json.available;
-  } catch {
-    return null;
-  }
 }
 
 /** Create a Razorpay order. Amount is in paise. */
@@ -253,4 +215,32 @@ export async function markPaid(
   );
   console.error("Handle claim paid after hold was lost; needs refund", { orderId });
   return { ok: false, reason: "needs_refund" };
+}
+
+/**
+ * Put a paid claimer on the waitlist too (live claims only), tagged so
+ * they can be found later. Does nothing if the email is already there.
+ */
+export async function addToWaitlist(mode: ClaimMode, email: string) {
+  if (mode !== "live") return;
+  try {
+    const db = await getMongoDb(
+      process.env.MONGODB_URI || "",
+      process.env.MONGODB_DB || undefined
+    );
+    await db.collection("waitlist").updateOne(
+      { email },
+      {
+        $setOnInsert: {
+          name: email.split("@")[0] || "Friend",
+          email,
+          createdAt: new Date().toISOString(),
+          utm_source: "handle_claim",
+        },
+      },
+      { upsert: true }
+    );
+  } catch (err) {
+    console.error("Adding handle claimer to waitlist failed:", err);
+  }
 }

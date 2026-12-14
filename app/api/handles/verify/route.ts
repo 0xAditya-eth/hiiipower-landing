@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import {
+  addToWaitlist,
   checkoutSignatureValid,
   getClaimConfig,
   markPaid,
@@ -52,6 +53,7 @@ export async function POST(request: Request) {
           : "Payment could not be verified.";
       return NextResponse.json({ error: message, reason: result.reason }, { status: 409 });
     }
+    await addToWaitlist(config.mode, result.email);
     return NextResponse.json({ ok: true, handle: result.handle, email: result.email });
   } catch (err) {
     console.error("Handle verify failed:", err);
