@@ -3,9 +3,9 @@
  *
  * The visitor's country comes from Vercel's x-vercel-ip-country header and
  * is read on the server, so the browser can't pick its own price. Amounts
- * are in whole currency units (2.99 means $2.99). The table below is a
- * placeholder. Set HANDLE_PRICES (JSON, same shape as DEFAULT_PRICES) in
- * Vercel to change prices without a code change.
+ * are in whole currency units (4.99 means $4.99). Set HANDLE_PRICES
+ * (JSON, same shape as DEFAULT_PRICES) in Vercel to change prices without
+ * a code change.
  */
 
 /** Currencies Razorpay names for international multi-currency payments, plus INR. */
@@ -21,13 +21,13 @@ const EUROZONE = [
 ];
 
 export const DEFAULT_PRICES: PriceTable = {
-  IN: { currency: "INR", amount: 99 },
-  US: { currency: "USD", amount: 2.99 },
-  GB: { currency: "GBP", amount: 2.49 },
-  AE: { currency: "AED", amount: 9.99 },
-  SG: { currency: "SGD", amount: 3.99 },
-  ...Object.fromEntries(EUROZONE.map((c) => [c, { currency: "EUR", amount: 2.99 }])),
-  default: { currency: "USD", amount: 1.99 },
+  IN: { currency: "INR", amount: 249 },
+  US: { currency: "USD", amount: 7.49 },
+  GB: { currency: "GBP", amount: 5.99 },
+  AE: { currency: "AED", amount: 24.99 },
+  SG: { currency: "SGD", amount: 9.99 },
+  ...Object.fromEntries(EUROZONE.map((c) => [c, { currency: "EUR", amount: 7.49 }])),
+  default: { currency: "USD", amount: 4.99 },
 };
 
 function validPrice(p: unknown): p is Price {
