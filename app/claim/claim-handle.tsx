@@ -293,6 +293,18 @@ export function ClaimHandle({ mode }: { mode: Mode }) {
                     Only an account with this email can use @{step.handle}, so check it
                     before you pay.
                   </p>
+                  <p className="mt-2 max-w-sm text-balance text-xs leading-relaxed text-white/40">
+                    You can get a refund within 7 days of paying, minus any payment provider
+                    fees. By paying, you agree to the{" "}
+                    <Link href="/claim-terms" className="underline decoration-white/20 underline-offset-4 hover:text-accent">
+                      handle claim terms
+                    </Link>{" "}
+                    and{" "}
+                    <Link href="/refunds" className="underline decoration-white/20 underline-offset-4 hover:text-accent">
+                      refund policy
+                    </Link>
+                    .
+                  </p>
                 </>
               )}
 
