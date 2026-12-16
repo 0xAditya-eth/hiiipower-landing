@@ -6,7 +6,7 @@ export default function ContactPage() {
   return (
     <LegalPageLayout eyebrow="Help" title="Contact Us">
       <p className={legal.p}>
-        For payments, refunds, your handle claim, your account or anything else, email us.
+        For payments, refunds, your handle claim, your account or anything else, email or call us.
       </p>
 
       <ul className={legal.ul}>
@@ -19,8 +19,12 @@ export default function ContactPage() {
           <LegalLink href="mailto:support@hiiipower.app">support@hiiipower.app</LegalLink>
         </li>
         <li>
-          <strong className={legal.strong}>Registered office:</strong> [REGISTERED OFFICE
-          ADDRESS TO BE CONFIRMED]
+          <strong className={legal.strong}>Phone:</strong>{" "}
+          <LegalLink href="tel:+919650693121" external>+91 96506 93121</LegalLink>
+        </li>
+        <li>
+          <strong className={legal.strong}>Address:</strong> Shop No. 2, Lakhi Market, Sector
+          31, Mathura Road, Faridabad, Haryana 121003, India
         </li>
       </ul>
 

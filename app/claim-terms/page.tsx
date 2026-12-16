@@ -17,6 +17,9 @@ export default function ClaimTerms() {
         <strong className={legal.strong}>Operator:</strong> HiiiPower Technologies Private Limited
         (&ldquo;we&rdquo;, &ldquo;us&rdquo;, &ldquo;our&rdquo;)
         <br />
+        <strong className={legal.strong}>Address:</strong> Shop No. 2, Lakhi Market, Sector 31,
+        Mathura Road, Faridabad, Haryana 121003, India
+        <br />
         <strong className={legal.strong}>Contact:</strong>{" "}
         <LegalLink href="mailto:support@hiiipower.app">support@hiiipower.app</LegalLink>
         <br />
@@ -100,8 +103,8 @@ export default function ClaimTerms() {
 
       <h2 className={legal.h2}>7. Governing law</h2>
       <p className={legal.p}>
-        These terms are governed by the laws of India. The courts at [CITY TO BE CONFIRMED]
-        have jurisdiction, except where mandatory consumer protections in your country apply.
+        These terms are governed by the laws of India. The courts at Faridabad, Haryana have
+        jurisdiction, except where mandatory consumer protections in your country apply.
       </p>
 
       <h2 className={legal.h2}>8. Contact</h2>
