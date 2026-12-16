@@ -9,7 +9,7 @@ export default function PrivacyPolicy() {
       title="HiiiPower Privacy Policy"
       meta={
         <>
-          <strong className={legal.strong}>Effective date:</strong> December 6, 2026
+          <strong className={legal.strong}>Effective date:</strong> December 14, 2026
         </>
       }
     >
@@ -245,6 +245,30 @@ export default function PrivacyPolicy() {
       <p className={legal.p}>
         <strong className={legal.strong}>Deletion.</strong> <strong className={legal.strong}>Your Data → Delete imported contacts and follow lists</strong> removes your Find Friends imports and source connections. People you already followed stay in your circle. Account deletion also removes Find Friends data with the rest of your account (see §7).
       </p>
+      <h3 className={legal.h3}>2.12 Handle claims on our website</h3>
+      <p className={legal.p}>
+        You can pay to claim a HiiiPower handle on our website before you have an account. When you do:
+      </p>
+      <ul className={legal.ul}>
+        <li>
+          We collect the handle you pick and the email address you give us. We store them with the status of your claim, the amount and currency you paid, the payment and order references from our payment provider, and when the claim was made.
+        </li>
+        <li>
+          We check the handle and email against existing HiiiPower accounts and claims to see whether they are already taken.
+        </li>
+        <li>
+          We use your approximate country, worked out from your IP address by our website host, only to show you the price for your country. We don’t save your country with your claim.
+        </li>
+        <li>
+          Payment is handled by <strong className={legal.strong}>Razorpay</strong>. You enter your card or other payment details on Razorpay’s checkout, and we do <strong className={legal.strong}>not</strong> receive or store them. Razorpay may ask for other details, such as a phone number, and handles them under its own privacy policy.
+        </li>
+        <li>
+          Once you have paid, the handle is locked to that email address. Only an account that signs up with that email can use the handle, and the email and handle on a claim can’t be changed.
+        </li>
+        <li>
+          We also add that email address to our waitlist, so we can invite you to the app.
+        </li>
+      </ul>
       <h2 className={legal.h2}>3. How we use data</h2>
       <p className={legal.p}>
         We use personal data to:
@@ -264,6 +288,9 @@ export default function PrivacyPolicy() {
         </li>
         <li>
           Optionally verify your phone number and run Find Friends matching (§2.10–§2.11)
+        </li>
+        <li>
+          Reserve handles you claim on our website, take payment for them, and invite you from the waitlist (§2.12)
         </li>
         <li>
           Enforce safety (reports, blocks, bans) and respond to abuse
@@ -304,6 +331,12 @@ export default function PrivacyPolicy() {
         </li>
         <li>
           <strong className={legal.strong}>Email delivery</strong>: transactional messages
+        </li>
+        <li>
+          <strong className={legal.strong}>Razorpay</strong>: payments for handle claims on our website (receives the payment details you enter on its checkout, your email address and the amount; we do not receive your card details)
+        </li>
+        <li>
+          <strong className={legal.strong}>Vercel</strong>: hosting for our website, including working out your approximate country from your IP address to show the right handle claim price
         </li>
         <li>
           <strong className={legal.strong}>Meta (WhatsApp Cloud API)</strong>: delivery of phone-verification one-time codes when you request them (receives the destination phone number and message content needed to deliver the code; not used for Find Friends contact hashes)
@@ -353,6 +386,9 @@ export default function PrivacyPolicy() {
         </li>
         <li>
           <strong className={legal.strong}>Phone / Find Friends:</strong> verified-phone hash and last-four fields, and Find Friends import hashes / follow lists, are kept while your account is open (or until you remove them in-app as described in §8)
+        </li>
+        <li>
+          <strong className={legal.strong}>Handle claims:</strong> kept while your claim stands, so the handle stays locked to your email. Payment records are kept for as long as the law requires
         </li>
         <li>
           <strong className={legal.strong}>Backups:</strong> may persist for a limited period (no more than 30 days) before rolling off
