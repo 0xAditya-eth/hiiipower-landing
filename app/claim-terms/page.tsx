@@ -17,7 +17,7 @@ export default function ClaimTerms() {
         <strong className={legal.strong}>Operator:</strong> HiiiPower Technologies Private Limited
         (&ldquo;we&rdquo;, &ldquo;us&rdquo;, &ldquo;our&rdquo;)
         <br />
-        <strong className={legal.strong}>Address:</strong> Shop No. 2, Lakhi Market, Sector 31,
+        <strong className={legal.strong}>Registered office:</strong> Shop No. 2, Lakhi Market, Sector 31,
         Mathura Road, Faridabad, Haryana 121003, India
         <br />
         <strong className={legal.strong}>Contact:</strong>{" "}

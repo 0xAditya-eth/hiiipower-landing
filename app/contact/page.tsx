@@ -23,7 +23,7 @@ export default function ContactPage() {
           <LegalLink href="tel:+919650693121" external>+91 96506 93121</LegalLink>
         </li>
         <li>
-          <strong className={legal.strong}>Address:</strong> Shop No. 2, Lakhi Market, Sector
+          <strong className={legal.strong}>Registered office:</strong> Shop No. 2, Lakhi Market, Sector
           31, Mathura Road, Faridabad, Haryana 121003, India
         </li>
       </ul>
