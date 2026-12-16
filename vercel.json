@@ -1,0 +1,5 @@
+{
+  "rewrites": [
+    { "source": "/p/:path*", "destination": "https://api.hiiipower.app/p/:path*" }
+  ]
+}
