@@ -1,6 +1,11 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Shared Wrapped cards render their OG image on request, so the function
+  // needs the fonts and logo that lib/og-card reads from disk.
+  outputFileTracingIncludes: {
+    "/wrapped/**": ["./assets/og-fonts/**", "./public/icon2-inverted.png"],
+  },
   async headers() {
     return [
       {

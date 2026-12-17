@@ -1,0 +1,74 @@
+"use client";
+
+import { SITE_URL } from "@/lib/seo";
+import { fmtMoney, WRAPPED_YEAR, type WrappedResult } from "@/lib/data-wrapped";
+import { drawWrappedCard } from "@/lib/wrapped-card";
+
+export function shareText(r: WrappedResult): string {
+  return `Big tech made ${fmtMoney(r.total)} off me in ${WRAPPED_YEAR}. ${r.topApp.name} took the most.\n\nSee yours:`;
+}
+
+export function shareUrl(path: string): string {
+  return `${SITE_URL}${path}`;
+}
+
+export function postToX(r: WrappedResult, path: string) {
+  window.open(
+    `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText(r))}&url=${encodeURIComponent(shareUrl(path))}`,
+    "_blank",
+    "noopener"
+  );
+}
+
+export function postToThreads(r: WrappedResult, path: string) {
+  window.open(
+    `https://www.threads.net/intent/post?text=${encodeURIComponent(`${shareText(r)} ${shareUrl(path)}`)}`,
+    "_blank",
+    "noopener"
+  );
+}
+
+export async function copyLink(path: string): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(shareUrl(path));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function download(blob: Blob, name: string) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/**
+ * Phones: opens the share sheet with the 9:16 card (Instagram Stories is in it).
+ * Desktop or no file sharing: downloads the card.
+ * Returns "shared", "downloaded" or "cancelled".
+ */
+export async function shareStoryCard(
+  handle: string,
+  r: WrappedResult,
+  path: string
+): Promise<"shared" | "downloaded" | "cancelled"> {
+  const blob = await drawWrappedCard(handle, r);
+  const name = `data-wrapped-${WRAPPED_YEAR}.png`;
+  const file = new File([blob], name, { type: "image/png" });
+  if (navigator.canShare?.({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file], text: `${shareText(r)} ${shareUrl(path)}` });
+      return "shared";
+    } catch (err) {
+      if ((err as Error)?.name === "AbortError") return "cancelled";
+    }
+  }
+  download(blob, name);
+  return "downloaded";
+}
