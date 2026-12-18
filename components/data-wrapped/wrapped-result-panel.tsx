@@ -4,23 +4,17 @@ import React from "react";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { cinemaEase } from "@/components/experience/motion";
-import { ResultsWaitlistActions } from "@/components/experience/results-waitlist-actions";
+import { HiiiPowerPitch } from "@/components/data-wrapped/hiiipower-pitch";
 import { ShareButtons } from "@/components/data-wrapped/share-buttons";
 import {
   WRAPPED_YEAR,
   fmtMoney,
-  fmtNum,
+  wrappedFacts,
   type WrappedResult,
 } from "@/lib/data-wrapped";
 
 export function WrappedFacts({ result }: { result: WrappedResult }) {
-  const facts: Array<[string, string]> = [
-    [`Since ${result.sinceYear}`, fmtMoney(result.lifetime)],
-    ["Top app", `${result.topApp.name} · ${fmtMoney(result.topApp.value)}`],
-    ["Hours scrolled", fmtNum(result.hoursYear)],
-    ["Ads seen", fmtNum(result.adsYear)],
-    ["Type", result.persona.name],
-  ];
+  const facts = wrappedFacts(result);
   return (
     <dl className="divide-y divide-white/10 border-y border-white/10">
       {facts.map(([k, v]) => (
@@ -78,19 +72,7 @@ export function WrappedResultPanel({
         transition={{ delay: 0.15, duration: 0.6, ease: cinemaEase }}
         className="border border-white/10 bg-white/[0.03] px-6 py-10 sm:px-10"
       >
-        <div className="mx-auto max-w-2xl text-center">
-          <p className="mb-3 text-[10px] font-semibold tracking-[0.28em] text-accent uppercase">
-            Own your data
-          </p>
-          <h3 className="font-display text-2xl font-semibold tracking-tight text-white sm:text-3xl">
-            You can&apos;t get that money back. You can stop handing over more.
-          </h3>
-          <p className="mt-4 text-sm leading-relaxed text-white/50 sm:text-base">
-            HiiiPower is a social app for verified humans. No ads, no
-            algorithm, and your data stays yours. Live on iPhone and Android.
-          </p>
-          <ResultsWaitlistActions utmContent="your-worth" />
-        </div>
+        <HiiiPowerPitch utmContent="your-worth" />
       </motion.div>
     </div>
   );

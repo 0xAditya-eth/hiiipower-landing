@@ -11,28 +11,29 @@ export function WrappedMethod() {
       </summary>
       <div className="mt-4 space-y-3 text-sm leading-relaxed text-white/55">
         <p>
-          These are estimates, not your real account data. The yearly figure
-          comes from the Web3 Foundation&apos;s &quot;The Hidden Price of
-          Free&quot; report (May 2026). It puts a yearly value on one
-          person&apos;s data for big tech and others, from ads, AI, data
-          brokers and more, not just ad revenue. It gives a low, central and
-          high figure for each region. Your hours a day pick a point in that
-          range: an hour or less is the low end, about two and a half hours is
-          the central figure, and five or more is the high end.
+          These are estimates, not your real account data, and not money
+          anyone owes you. The yearly figure is the Web3 Foundation&apos;s
+          &quot;The Hidden Price of Free&quot; report (May 2026): the average
+          yearly value of one person&apos;s data in your region, from ads, AI,
+          data brokers and more, not just ad revenue. We use its central
+          figure. Its low and high figures are its margin of error, so your
+          hours don&apos;t move the number.
         </p>
         <p>
           &quot;Since&quot; is this year&apos;s figure times your years on
-          social media, at today&apos;s value. We split the yearly figure
-          across your apps by what each one earns from an hour of your time,
-          using each company&apos;s ad revenue per user from its own results.
-          Meta reports one figure across Facebook, Instagram, WhatsApp and
-          Threads, so those apps share it. TikTok and X don&apos;t publish
-          results, so theirs come from industry estimates.
+          social media. It counts every year at 2026&apos;s value, so it runs
+          high for your early years. &quot;Made the most&quot; splits the
+          yearly figure across the companies behind your apps by each
+          one&apos;s ad revenue per user, from its latest quarter times four.
+          Facebook, Instagram, WhatsApp and Threads all count as Meta. TikTok
+          and X don&apos;t publish results, so theirs are industry estimates.
         </p>
         <p>
-          Ads seen is a rough count from typical ad load per hour. Your @ only
-          labels your card. We can&apos;t see your account, and nothing you
-          enter is stored.
+          The ads figure is WhistleOut&apos;s count of how many feed posts are
+          ads on each app. It isn&apos;t measured for YouTube, WhatsApp or
+          Threads. Hours are your own answers. Your type is just for fun. Your
+          @ only labels your card. We can&apos;t see your account, and nothing
+          you enter is stored.
         </p>
         <ul className="space-y-1.5">
           {WRAPPED_SOURCES.map((s) => (

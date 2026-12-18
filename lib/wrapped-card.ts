@@ -4,7 +4,7 @@ import { STORY, fillCinemaBackground } from "@/lib/story-canvas";
 import {
   WRAPPED_YEAR,
   fmtMoney,
-  fmtNum,
+  wrappedFacts,
   type WrappedResult,
 } from "@/lib/data-wrapped";
 
@@ -87,13 +87,7 @@ export async function drawWrappedCard(
   ctx.font = font(500, 46, "body");
   ctx.fillText(`off me in ${WRAPPED_YEAR}.`, cx, 795);
 
-  const rows: Array<[string, string]> = [
-    [`Since ${r.sinceYear}`, fmtMoney(r.lifetime)],
-    ["Top app", `${r.topApp.name} · ${fmtMoney(r.topApp.value)}`],
-    ["Hours scrolled", fmtNum(r.hoursYear)],
-    ["Ads seen", fmtNum(r.adsYear)],
-    ["My type", r.persona.name],
-  ];
+  const rows = wrappedFacts(r, true);
   const left = 120;
   const right = W - 120;
   let y = 960;
@@ -118,11 +112,15 @@ export async function drawWrappedCard(
   ctx.textAlign = "center";
   ctx.fillStyle = STORY.fg;
   ctx.font = font(800, 64, "display");
-  ctx.fillText("Own your data.", cx, 1610);
+  ctx.fillText("Own your data.", cx, 1580);
+
+  ctx.fillStyle = STORY.fg;
+  ctx.font = font(600, 34, "body");
+  ctx.fillText("HiiiPower: no ads, nothing you share is sold.", cx, 1645);
 
   ctx.fillStyle = STORY.muted;
-  ctx.font = font(500, 32, "body");
-  ctx.fillText("See yours at hiiipower.app/your-worth", cx, 1680);
+  ctx.font = font(500, 30, "body");
+  ctx.fillText("See yours at hiiipower.app/your-worth", cx, 1700);
 
   const logo = await loadImage("/share/tri-white.png");
   if (logo) {

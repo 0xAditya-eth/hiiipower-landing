@@ -6,24 +6,26 @@
  * on social media, apps and hours a day), which are packed into the short
  * <code> segment of the share link, so any page or OG image can rebuild it.
  *
- * How the dollar figures are made:
- *   This year: Web3 Foundation's Personal Data Annual Value (PDAV) for your
- *   region, the yearly value big tech and others get from one person's data
- *   (ads, AI, data brokers and more, not just ad revenue). The report gives a
- *   low, central and high figure; your hours a day pick a point in that range
- *   (1h or less = low, 2.5h = central, 5h or more = high).
+ * Every figure comes from a published source (WRAPPED_SOURCES):
+ *   This year: Web3 Foundation's Personal Data Annual Value (PDAV), central
+ *   figure for your region. It is the report's average per person; the
+ *   report's low and high figures are its uncertainty range, not a usage
+ *   scale, so we don't move along it.
  *   Since you joined: this year's figure x your years on social media, at
- *   today's value (same as the old calculator).
- *   Per app: this year's figure split across your apps by what each one
- *   earns from an hour of you (ad revenue per user from filings x your hours
- *   compared with a typical user's). Meta reports one figure per person
- *   across Facebook, Instagram, WhatsApp and Threads, so those apps share one
- *   Meta pot, split by your hours, with WhatsApp hours counted at a quarter.
- * Sources are listed in WRAPPED_SOURCES and shown on the page.
+ *   today's value (so it runs high for early years; the page says so).
+ *   Who made the most: this year's figure split across the companies behind
+ *   your apps by each company's own ad revenue per user (quarterly results x 4
+ *   over its user or ad-reach count). Meta reports one figure per person
+ *   across Facebook, Instagram, WhatsApp and Threads, so they count as Meta.
+ *   Ads: WhistleOut's count of how many posts in each app's feed are ads.
+ *   Hours: your own answers. "Type" is a playful label, not a measurement;
+ *   its cut-offs are twice and under half the 2.5-hour daily average.
  */
 
 export const WRAPPED_YEAR = 2026;
 const DAYS_IN_YEAR = 365;
+/** DataReportal Digital 2026: the typical internet user spends 2.5+ hours a day on social and video. */
+export const AVERAGE_DAILY_HOURS = 2.5;
 
 export type RegionCode = "u" | "c" | "e" | "w";
 
@@ -54,37 +56,47 @@ export type AppId =
   | "reddit"
   | "pinterest";
 
+export type CompanyId = "meta" | "youtube" | "tiktok" | "x" | "snap" | "reddit" | "pinterest";
+
+/**
+ * Yearly ad revenue per user, USD, from each company's latest quarter x 4.
+ * Meta: $63,061M / 3.64B daily active people (Q3 2026).
+ * YouTube: $11.2B ad revenue (Alphabet Q3 2026) / 2.77B ad reach (DataReportal, Oct 2026).
+ * TikTok: $32.4B / 1.59B ad reach (WARC forecast; TikTok is private).
+ * X: about $2.9B 2025 revenue (estimate; X is private) / 433M ad reach (DataReportal, Oct 2026).
+ * Snap: $3.48 ARPU, Reddit: $6.87 ARPU, Pinterest: $1,174M / 661M monthly users (Q3 2026).
+ */
+export const COMPANIES: Record<CompanyId, { name: string; yearlyPerUser: number }> = {
+  meta: { name: "Meta", yearlyPerUser: (63061 / 3640) * 4 },
+  youtube: { name: "YouTube", yearlyPerUser: (11.2 * 4) / 2.77 },
+  tiktok: { name: "TikTok", yearlyPerUser: 32.4 / 1.59 },
+  x: { name: "X", yearlyPerUser: 2.9 / 0.433 },
+  snap: { name: "Snapchat", yearlyPerUser: 3.48 * 4 },
+  reddit: { name: "Reddit", yearlyPerUser: 6.87 * 4 },
+  pinterest: { name: "Pinterest", yearlyPerUser: (1174 / 661) * 4 },
+};
+
 type AppDef = {
   id: AppId;
   /** One letter used in share links. Never change an existing letter. */
   code: string;
   name: string;
-  /** Apps in the Meta pot share META_YEARLY_PER_PERSON, weighted by this. */
-  metaWeight?: number;
-  /** Global yearly ad revenue per user in USD (non-Meta apps), used to split the total. */
-  yearlyPerUser?: number;
-  /** A typical user's hours a day in the app. */
-  typicalHours?: number;
-  /** Rough ads seen per hour of use. */
-  adsPerHour: number;
+  company: CompanyId;
+  /** WhistleOut (Nov 2025): 1 in this many feed posts is an ad. Not measured for every app. */
+  adOneIn?: number;
 };
 
-/** Meta Q3 2026: $63,061M ad revenue / 3.64B daily active people, x 4 quarters. */
-const META_YEARLY_PER_PERSON = (63061 / 3640) * 4;
-/** Facebook ~0.66h + Instagram ~0.53h + a quarter of WhatsApp's ~0.57h a day (data.ai via DataReportal). */
-const META_TYPICAL_HOURS = 1.35;
-
 export const APPS: AppDef[] = [
-  { id: "instagram", code: "i", name: "Instagram", metaWeight: 1, adsPerHour: 60 },
-  { id: "youtube", code: "y", name: "YouTube", yearlyPerUser: (11.2 * 4) / 2.5, typicalHours: 0.94, adsPerHour: 20 },
-  { id: "whatsapp", code: "a", name: "WhatsApp", metaWeight: 0.25, adsPerHour: 2 },
-  { id: "facebook", code: "f", name: "Facebook", metaWeight: 1, adsPerHour: 60 },
-  { id: "x", code: "x", name: "X", yearlyPerUser: 2.9 / 0.6, typicalHours: 0.5, adsPerHour: 40 },
-  { id: "threads", code: "t", name: "Threads", metaWeight: 1, adsPerHour: 40 },
-  { id: "tiktok", code: "k", name: "TikTok", yearlyPerUser: 32.4 / 1.59, typicalHours: 1.13, adsPerHour: 60 },
-  { id: "snapchat", code: "s", name: "Snapchat", yearlyPerUser: 3.48 * 4, typicalHours: 0.5, adsPerHour: 30 },
-  { id: "reddit", code: "r", name: "Reddit", yearlyPerUser: 6.87 * 4, typicalHours: 0.5, adsPerHour: 30 },
-  { id: "pinterest", code: "p", name: "Pinterest", yearlyPerUser: (1174 / 661) * 4, typicalHours: 0.5, adsPerHour: 40 },
+  { id: "instagram", code: "i", name: "Instagram", company: "meta", adOneIn: 4 },
+  { id: "youtube", code: "y", name: "YouTube", company: "youtube" },
+  { id: "whatsapp", code: "a", name: "WhatsApp", company: "meta" },
+  { id: "facebook", code: "f", name: "Facebook", company: "meta", adOneIn: 4 },
+  { id: "x", code: "x", name: "X", company: "x", adOneIn: 6 },
+  { id: "threads", code: "t", name: "Threads", company: "meta" },
+  { id: "tiktok", code: "k", name: "TikTok", company: "tiktok", adOneIn: 3 },
+  { id: "snapchat", code: "s", name: "Snapchat", company: "snap", adOneIn: 6 },
+  { id: "reddit", code: "r", name: "Reddit", company: "reddit", adOneIn: 8 },
+  { id: "pinterest", code: "p", name: "Pinterest", company: "pinterest", adOneIn: 2 },
 ];
 
 /** Hour choices a day, with the single character each uses in share links. */
@@ -126,39 +138,30 @@ export type WrappedResult = {
   years: number;
   /** First year counted, e.g. 2017 for 10 years ending 2026. */
   sinceYear: number;
-  perApp: Array<{ id: AppId; name: string; value: number; hours: number }>;
-  topApp: { id: AppId; name: string; value: number; share: number };
+  /** One row per company behind the ticked apps, biggest first. */
+  perCompany: Array<{ id: CompanyId; name: string; value: number; apps: string[] }>;
+  /** The company that made the most, with its share of the total. */
+  top: { id: CompanyId; name: string; value: number; share: number; apps: string[] };
   hoursPerDay: number;
   hoursYear: number;
   daysYear: number;
-  adsYear: number;
-  adsPerDay: number;
+  /** Ad share for the most-used app that has a published figure. */
+  ads: { app: string; oneIn: number; hoursYear: number } | null;
   persona: Persona;
 };
-
-const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
 
 function regionOf(code: RegionCode) {
   return REGIONS.find((r) => r.code === code) ?? REGIONS[3];
 }
 
-/** Your hours a day pick a point in the report's low-central-high range. */
-export function yearlyValue(code: RegionCode, hoursPerDay: number): number {
-  const { low, central, high } = regionOf(code).pdav;
-  if (hoursPerDay <= 1) return low;
-  if (hoursPerDay <= 2.5) return low + (central - low) * ((hoursPerDay - 1) / 1.5);
-  if (hoursPerDay <= 5) return central + (high - central) * ((hoursPerDay - 2.5) / 2.5);
-  return high;
-}
-
 function personaFor(totalHours: number, top: AppId): Persona {
-  if (totalHours >= 7) {
+  if (totalHours >= AVERAGE_DAILY_HOURS * 2) {
     return {
       name: "The 2 AM Scroller",
       line: "You said one more at midnight. It was 2 AM.",
     };
   }
-  if (totalHours < 1.5) {
+  if (totalHours < AVERAGE_DAILY_HOURS / 2) {
     return {
       name: "The Ghost",
       line: "You open it, see nothing new, close it. The algorithm still can't work you out.",
@@ -210,57 +213,57 @@ export function computeWrapped(input: WrappedInput): WrappedResult | null {
   const ticked = APPS.filter((a) => (input.apps[a.id] ?? 0) > 0);
   if (ticked.length === 0) return null;
   const years = YEAR_OPTIONS.some((o) => o.years === input.years) ? input.years : 10;
+  const hoursOf = (a: AppDef) => input.apps[a.id] ?? 0;
 
-  // Weights for splitting the total: what each app earns from an hour of you.
-  const metaWeighted = (a: AppDef) => (input.apps[a.id] ?? 0) * (a.metaWeight ?? 0);
-  const metaHours = ticked.reduce((s, a) => s + metaWeighted(a), 0);
-  const metaPot =
-    metaHours > 0 ? META_YEARLY_PER_PERSON * clamp(metaHours / META_TYPICAL_HOURS, 0.25, 3) : 0;
-  const weights = ticked.map((a) => {
-    const hours = input.apps[a.id] ?? 0;
-    return a.metaWeight
-      ? metaPot * (metaWeighted(a) / metaHours)
-      : (a.yearlyPerUser ?? 0) * clamp(hours / (a.typicalHours ?? 0.5), 0.25, 3);
-  });
-  const weightSum = weights.reduce((s, w) => s + w, 0);
+  const total = regionOf(input.region).pdav.central;
 
-  const hoursPerDay = ticked.reduce((s, a) => s + (input.apps[a.id] ?? 0), 0);
-  const yearly = yearlyValue(input.region, hoursPerDay);
+  // Split this year's figure across companies by their ad revenue per user.
+  const ids = [...new Set(ticked.map((a) => a.company))];
+  const weightSum = ids.reduce((s, id) => s + COMPANIES[id].yearlyPerUser, 0);
+  const perCompany = ids
+    .map((id) => ({
+      id,
+      name: COMPANIES[id].name,
+      value: Math.round((total * COMPANIES[id].yearlyPerUser) / weightSum),
+      apps: ticked.filter((a) => a.company === id).map((a) => a.name),
+    }))
+    .sort((a, b) => b.value - a.value);
+  // Keep the rows adding up to the total after rounding.
+  perCompany[0].value += total - perCompany.reduce((s, c) => s + c.value, 0);
 
-  const perApp = ticked.map((a, idx) => ({
-    id: a.id,
-    name: a.name,
-    value: Math.max(1, Math.round((yearly * weights[idx]) / weightSum)),
-    hours: input.apps[a.id] ?? 0,
-  }));
+  const hoursPerDay = ticked.reduce((s, a) => s + hoursOf(a), 0);
+  const byHours = [...ticked].sort((a, b) => hoursOf(b) - hoursOf(a));
+  const adApp = byHours.find((a) => a.adOneIn);
+  const top = perCompany[0];
 
-  perApp.sort((a, b) => b.value - a.value || b.hours - a.hours);
-  const total = perApp.reduce((s, a) => s + a.value, 0);
-  const adsPerDay = Math.round(
-    ticked.reduce((s, a) => s + (input.apps[a.id] ?? 0) * a.adsPerHour, 0)
-  );
-  const byHours = [...perApp].sort((a, b) => b.hours - a.hours || b.value - a.value);
-
-  const top = perApp[0];
   return {
     total,
     lifetime: total * years,
     years,
     sinceYear: WRAPPED_YEAR - years + 1,
-    perApp,
-    topApp: {
-      id: top.id,
-      name: top.name,
-      value: top.value,
-      share: Math.round((top.value / total) * 100),
-    },
+    perCompany,
+    top: { ...top, share: Math.round((top.value / total) * 100) },
     hoursPerDay,
     hoursYear: Math.round(hoursPerDay * DAYS_IN_YEAR),
     daysYear: Math.round((hoursPerDay * DAYS_IN_YEAR) / 24),
-    adsYear: Math.round(adsPerDay * DAYS_IN_YEAR / 100) * 100,
-    adsPerDay,
+    ads: adApp
+      ? { app: adApp.name, oneIn: adApp.adOneIn!, hoursYear: Math.round(hoursOf(adApp) * DAYS_IN_YEAR) }
+      : null,
     persona: personaFor(hoursPerDay, byHours[0].id),
   };
+}
+
+/** The five rows on the card, result panel and shared page. */
+export function wrappedFacts(r: WrappedResult, mine = false): Array<[string, string]> {
+  return [
+    [`Since ${r.sinceYear}`, fmtMoney(r.lifetime)],
+    ["Made the most", `${r.top.name} · ${fmtMoney(r.top.value)}`],
+    ["Hours scrolled", fmtNum(r.hoursYear)],
+    r.ads
+      ? [`Ads on ${r.ads.app}`, `1 in ${r.ads.oneIn} posts`]
+      : ["Days scrolled", fmtNum(r.daysYear)],
+    [mine ? "My type" : "Type", r.persona.name],
+  ];
 }
 
 /* ---------- share links ---------- */
@@ -319,11 +322,31 @@ export const WRAPPED_SOURCES: Array<{ label: string; href: string }> = [
     href: "https://investor.atmeta.com/investor-news/press-release-details/2026/Meta-Reports-Third-Quarter-2026-Results/default.aspx",
   },
   {
-    label: "Snap Q3 2026 results: ad revenue per user",
+    label: "Alphabet Q3 2026 results: $11.2B YouTube ad revenue",
+    href: "https://9to5google.com/2026/10/28/alphabet-q3-2026-earnings/",
+  },
+  {
+    label: "DataReportal: YouTube ads reached 2.77B users (Oct 2026)",
+    href: "https://datareportal.com/essential-youtube-stats",
+  },
+  {
+    label: "WARC forecast: TikTok 2025 ad revenue $32.4B, 1.59B ad reach",
+    href: "https://www.marketingdive.com/news/tiktok-ad-revenue-could-top-30-billion-ban-us/742056/",
+  },
+  {
+    label: "X revenue estimate for 2025, about $2.9B (X is private)",
+    href: "https://www.fool.com/investing/how-to-invest/stocks/how-does-x-make-money",
+  },
+  {
+    label: "DataReportal: X ads reached 433M users (Oct 2026)",
+    href: "https://datareportal.com/essential-x-stats",
+  },
+  {
+    label: "Snap Q3 2026 results: $3.48 revenue per user",
     href: "https://www.sec.gov/Archives/edgar/data/0001564408/000156440826000063/snap-20261104xexx991pressr.htm",
   },
   {
-    label: "Reddit Q3 2026 results: $6.87 ARPU",
+    label: "Reddit Q3 2026 results: $6.87 revenue per user",
     href: "https://ppc.land/reddit-ad-revenue-gains-54-to-847m-as-daily-users-stall-at-130-3m/",
   },
   {
@@ -331,19 +354,11 @@ export const WRAPPED_SOURCES: Array<{ label: string; href: string }> = [
     href: "https://dealroom.co/news/168198-pinterest-q3-revenue-climbs-12-to-1-17b-as-ad-growth-cools/",
   },
   {
-    label: "Alphabet Q3 2026 results: $11.2B YouTube ad revenue",
-    href: "https://9to5google.com/2026/10/28/alphabet-q3-2026-earnings/",
+    label: "WhistleOut (Nov 2025): how many posts in each feed are ads",
+    href: "https://www.whistleout.com/CellPhones/Guides/social-media-ad-percentages",
   },
   {
-    label: "WARC forecast: TikTok 2025 ad revenue $32.4B, 1.59B ad reach",
-    href: "https://www.marketingdive.com/news/tiktok-ad-revenue-could-top-30-billion-ban-us/742056/",
-  },
-  {
-    label: "X revenue estimate for 2025 (X is private)",
-    href: "https://www.fool.com/investing/how-to-invest/stocks/how-does-x-make-money",
-  },
-  {
-    label: "Typical time per app (data.ai via DataReportal)",
-    href: "https://datareportal.com/reports/digital-2024-deep-dive-the-time-we-spend-on-social-media",
+    label: "DataReportal Digital 2026: 2.5+ hours a day on social and video",
+    href: "https://www.meltwater.com/en/about/press-releases/digital-2026-internet-users-pass-6-billion-social-media-users-become-supermajority-and-ai-use-tops-1-billion",
   },
 ];

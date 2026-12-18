@@ -68,8 +68,11 @@ export function WrappedStory({
   path: string;
   onClose: () => void;
 }) {
-  const movies = Math.max(1, Math.round(r.hoursYear / 2));
-  const second = r.perApp[1];
+  const second = r.perCompany[1];
+  const metaApps =
+    r.top.id === "meta" && r.top.apps.length > 0
+      ? `${r.top.apps.join(", ").replace(/, ([^,]*)$/, " and $1")} ${r.top.apps.length > 1 ? "are" : "is"} Meta. `
+      : "";
 
   const slides: Slide[] = [
     {
@@ -106,16 +109,17 @@ export function WrappedStory({
       key: "top",
       body: (
         <>
-          <Kicker>Top app</Kicker>
+          <Kicker>Made the most</Kicker>
           <p className="font-display mt-8 text-4xl font-semibold text-white">
-            {r.topApp.name}
+            {r.top.name}
           </p>
           <p className="mt-2 text-lg text-white/70">made the most off you this year.</p>
           <Big>
-            <CountUp to={r.topApp.value} prefix="$" />
+            <CountUp to={r.top.value} prefix="$" />
           </Big>
           <p className="text-sm text-white/50">
-            That&apos;s {r.topApp.share}% of your total
+            {metaApps}
+            That&apos;s {r.top.share}% of your total
             {second ? `. ${second.name} came next with ${fmtMoney(second.value)}.` : "."}
           </p>
         </>
@@ -132,27 +136,29 @@ export function WrappedStory({
           </Big>
           <p className="text-xl text-white/80">hours this year.</p>
           <p className="mt-10 text-sm text-white/50">
-            That&apos;s {fmtNum(r.daysYear)} full days, or about {fmtNum(movies)} movies.
+            That&apos;s {fmtNum(r.daysYear)} full days.
           </p>
         </>
       ),
     },
-    {
-      key: "ads",
-      body: (
-        <>
-          <Kicker>Ads</Kicker>
-          <p className="mt-8 text-xl text-white/80">You saw about</p>
-          <Big>
-            <CountUp to={r.adsYear} />
-          </Big>
-          <p className="text-xl text-white/80">ads.</p>
-          <p className="mt-10 text-sm text-white/50">
-            Around {fmtNum(r.adsPerDay)} a day. Most of them were picked using your data.
-          </p>
-        </>
-      ),
-    },
+    ...(r.ads
+      ? [
+          {
+            key: "ads",
+            body: (
+              <>
+                <Kicker>Ads</Kicker>
+                <p className="mt-8 text-xl text-white/80">On {r.ads.app},</p>
+                <Big>1 in {r.ads.oneIn}</Big>
+                <p className="text-xl text-white/80">posts in your feed is an ad.</p>
+                <p className="mt-10 text-sm text-white/50">
+                  You gave {r.ads.app} {fmtNum(r.ads.hoursYear)} hours this year.
+                </p>
+              </>
+            ),
+          },
+        ]
+      : []),
     {
       key: "type",
       body: (
@@ -181,12 +187,17 @@ export function WrappedStory({
           </div>
           <div className="mt-5" onClick={(e) => e.stopPropagation()}>
             <ShareButtons handle={handle} result={r} path={path} />
-            <p className="mt-1 text-sm text-white/60">
-              Own your data.{" "}
-              <Link href="/download" className="text-accent underline-offset-2 hover:underline">
-                Get HiiiPower
+            <div className="mt-2 border-t border-white/10 pt-4">
+              <p className="text-sm text-white/70">
+                Real power over your data. HiiiPower has no ads and sells nothing you share.
+              </p>
+              <Link
+                href="/download"
+                className="mt-3 inline-flex items-center justify-center rounded-full border border-accent/60 px-5 py-2 text-sm font-medium text-accent transition hover:bg-accent/10"
+              >
+                Get HiiiPower on iPhone or Android
               </Link>
-            </p>
+            </div>
           </div>
         </div>
       ),

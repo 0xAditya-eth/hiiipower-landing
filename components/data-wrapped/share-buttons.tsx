@@ -3,7 +3,13 @@
 import React from "react";
 import { Button } from "@/components/ui/button";
 import type { WrappedResult } from "@/lib/data-wrapped";
-import { copyLink, postToThreads, postToX, shareStoryCard } from "@/components/data-wrapped/share";
+import {
+  copyLink,
+  postToThreads,
+  postToX,
+  shareStoryCard,
+  shareToInstagram,
+} from "@/components/data-wrapped/share";
 
 export function ShareButtons({
   handle,
@@ -32,12 +38,27 @@ export function ShareButtons({
     }
   };
 
+  const onInstagram = async () => {
+    setBusy(true);
+    try {
+      const outcome = await shareToInstagram(handle, result, path);
+      if (outcome === "shared") flash("Link copied for a link sticker.");
+      if (outcome === "downloaded")
+        flash("Card saved and link copied. Post it to your Instagram story from your phone.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
     <div className="flex flex-col items-stretch gap-2.5">
       <Button size="md" onClick={onStory} disabled={busy}>
         {busy ? "Making your card..." : "Share to story"}
       </Button>
-      <div className="grid grid-cols-3 gap-2">
+      <div className="grid grid-cols-2 gap-2">
+        <Button variant="secondary" size="sm" onClick={onInstagram} disabled={busy}>
+          Instagram
+        </Button>
         <Button variant="secondary" size="sm" onClick={() => postToX(result, path)}>
           Post on X
         </Button>
@@ -52,7 +73,7 @@ export function ShareButtons({
           Copy link
         </Button>
       </div>
-      <p className="h-4 text-center text-xs text-white/50" aria-live="polite">
+      <p className="min-h-4 text-center text-xs text-white/50" aria-live="polite">
         {note ?? ""}
       </p>
     </div>
