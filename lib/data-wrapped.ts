@@ -2,31 +2,44 @@
  * "Your 2026 Data Wrapped": the estimate behind /your-worth and the shared
  * result pages at /wrapped/<handle>/<code>.
  *
- * Nothing is stored. A result is fully described by its inputs (region plus
- * apps and hours a day), which are packed into the short <code> segment of
- * the share link, so any page or OG image can rebuild it.
+ * Nothing is stored. A result is fully described by its inputs (region, years
+ * on social media, apps and hours a day), which are packed into the short
+ * <code> segment of the share link, so any page or OG image can rebuild it.
  *
- * How a dollar figure is made, per app:
- *   yearly ad revenue per user (company filings where they exist)
- *   x region factor (Snap's Q3 2026 regional ARPU / its global ARPU)
- *   x how heavy a user you are (your hours / a typical user's hours),
- *     kept between 0.25x and 3x so a guess can't run away.
- * Meta reports one figure per person across Facebook, Instagram, WhatsApp
- * and Threads, so those apps share one Meta pot, split by your hours.
- * WhatsApp hours count a quarter as much, since it shows few ads.
+ * How the dollar figures are made:
+ *   This year: Web3 Foundation's Personal Data Annual Value (PDAV) for your
+ *   region, the yearly value big tech and others get from one person's data
+ *   (ads, AI, data brokers and more, not just ad revenue). The report gives a
+ *   low, central and high figure; your hours a day pick a point in that range
+ *   (1h or less = low, 2.5h = central, 5h or more = high).
+ *   Since you joined: this year's figure x your years on social media, at
+ *   today's value (same as the old calculator).
+ *   Per app: this year's figure split across your apps by what each one
+ *   earns from an hour of you (ad revenue per user from filings x your hours
+ *   compared with a typical user's). Meta reports one figure per person
+ *   across Facebook, Instagram, WhatsApp and Threads, so those apps share one
+ *   Meta pot, split by your hours, with WhatsApp hours counted at a quarter.
  * Sources are listed in WRAPPED_SOURCES and shown on the page.
  */
 
 export const WRAPPED_YEAR = 2026;
 const DAYS_IN_YEAR = 365;
 
-export type RegionCode = "n" | "e" | "w";
+export type RegionCode = "u" | "c" | "e" | "w";
 
-/** Snap Q3 2026 ARPU: global $3.48, North America $11.07, Europe $3.69, Rest of World $1.13. */
-export const REGIONS: Array<{ code: RegionCode; label: string; factor: number }> = [
-  { code: "n", label: "US & Canada", factor: 11.07 / 3.48 },
-  { code: "e", label: "Europe", factor: 3.69 / 3.48 },
-  { code: "w", label: "Rest of the world", factor: 1.13 / 3.48 },
+/**
+ * Web3 Foundation, "The Hidden Price of Free" (May 2026), PDAV per person per
+ * year in USD: low / central / high.
+ */
+export const REGIONS: Array<{
+  code: RegionCode;
+  label: string;
+  pdav: { low: number; central: number; high: number };
+}> = [
+  { code: "u", label: "United States", pdav: { low: 4816, central: 6563, high: 8531 } },
+  { code: "c", label: "Canada & rest of North America", pdav: { low: 3390, central: 4654, high: 6090 } },
+  { code: "e", label: "UK & Europe", pdav: { low: 938, central: 1605, high: 2206 } },
+  { code: "w", label: "Rest of the world", pdav: { low: 155, central: 265, high: 407 } },
 ];
 
 export type AppId =
@@ -48,7 +61,7 @@ type AppDef = {
   name: string;
   /** Apps in the Meta pot share META_YEARLY_PER_PERSON, weighted by this. */
   metaWeight?: number;
-  /** Global yearly revenue per user in USD (non-Meta apps). */
+  /** Global yearly ad revenue per user in USD (non-Meta apps), used to split the total. */
   yearlyPerUser?: number;
   /** A typical user's hours a day in the app. */
   typicalHours?: number;
@@ -84,8 +97,21 @@ export const HOUR_OPTIONS: Array<{ hours: number; char: string; label: string }>
   { hours: 6, char: "6", label: "5h+" },
 ];
 
+/** Years on social media. 15 stands for "15+". */
+export const YEAR_OPTIONS: Array<{ years: number; label: string }> = [
+  { years: 2, label: "2" },
+  { years: 4, label: "4" },
+  { years: 6, label: "6" },
+  { years: 8, label: "8" },
+  { years: 10, label: "10" },
+  { years: 12, label: "12" },
+  { years: 15, label: "15+" },
+];
+
 export type WrappedInput = {
   region: RegionCode;
+  /** Years on social media, one of YEAR_OPTIONS. */
+  years: number;
   /** Hours a day per app; only ticked apps appear. */
   apps: Partial<Record<AppId, number>>;
 };
@@ -93,7 +119,13 @@ export type WrappedInput = {
 export type Persona = { name: string; line: string };
 
 export type WrappedResult = {
+  /** This year. */
   total: number;
+  /** Since they joined: total x years. */
+  lifetime: number;
+  years: number;
+  /** First year counted, e.g. 2017 for 10 years ending 2026. */
+  sinceYear: number;
   perApp: Array<{ id: AppId; name: string; value: number; hours: number }>;
   topApp: { id: AppId; name: string; value: number; share: number };
   hoursPerDay: number;
@@ -106,8 +138,17 @@ export type WrappedResult = {
 
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
 
-export function regionFactor(code: RegionCode): number {
-  return REGIONS.find((r) => r.code === code)?.factor ?? REGIONS[2].factor;
+function regionOf(code: RegionCode) {
+  return REGIONS.find((r) => r.code === code) ?? REGIONS[3];
+}
+
+/** Your hours a day pick a point in the report's low-central-high range. */
+export function yearlyValue(code: RegionCode, hoursPerDay: number): number {
+  const { low, central, high } = regionOf(code).pdav;
+  if (hoursPerDay <= 1) return low;
+  if (hoursPerDay <= 2.5) return low + (central - low) * ((hoursPerDay - 1) / 1.5);
+  if (hoursPerDay <= 5) return central + (high - central) * ((hoursPerDay - 2.5) / 2.5);
+  return high;
 }
 
 function personaFor(totalHours: number, top: AppId): Persona {
@@ -166,28 +207,35 @@ function personaFor(totalHours: number, top: AppId): Persona {
 }
 
 export function computeWrapped(input: WrappedInput): WrappedResult | null {
-  const rf = regionFactor(input.region);
   const ticked = APPS.filter((a) => (input.apps[a.id] ?? 0) > 0);
   if (ticked.length === 0) return null;
+  const years = YEAR_OPTIONS.some((o) => o.years === input.years) ? input.years : 10;
 
+  // Weights for splitting the total: what each app earns from an hour of you.
   const metaWeighted = (a: AppDef) => (input.apps[a.id] ?? 0) * (a.metaWeight ?? 0);
   const metaHours = ticked.reduce((s, a) => s + metaWeighted(a), 0);
   const metaPot =
-    metaHours > 0
-      ? META_YEARLY_PER_PERSON * rf * clamp(metaHours / META_TYPICAL_HOURS, 0.25, 3)
-      : 0;
-
-  const perApp = ticked.map((a) => {
+    metaHours > 0 ? META_YEARLY_PER_PERSON * clamp(metaHours / META_TYPICAL_HOURS, 0.25, 3) : 0;
+  const weights = ticked.map((a) => {
     const hours = input.apps[a.id] ?? 0;
-    const raw = a.metaWeight
+    return a.metaWeight
       ? metaPot * (metaWeighted(a) / metaHours)
-      : (a.yearlyPerUser ?? 0) * rf * clamp(hours / (a.typicalHours ?? 0.5), 0.25, 3);
-    return { id: a.id, name: a.name, value: Math.max(1, Math.round(raw)), hours };
+      : (a.yearlyPerUser ?? 0) * clamp(hours / (a.typicalHours ?? 0.5), 0.25, 3);
   });
+  const weightSum = weights.reduce((s, w) => s + w, 0);
+
+  const hoursPerDay = ticked.reduce((s, a) => s + (input.apps[a.id] ?? 0), 0);
+  const yearly = yearlyValue(input.region, hoursPerDay);
+
+  const perApp = ticked.map((a, idx) => ({
+    id: a.id,
+    name: a.name,
+    value: Math.max(1, Math.round((yearly * weights[idx]) / weightSum)),
+    hours: input.apps[a.id] ?? 0,
+  }));
 
   perApp.sort((a, b) => b.value - a.value || b.hours - a.hours);
   const total = perApp.reduce((s, a) => s + a.value, 0);
-  const hoursPerDay = perApp.reduce((s, a) => s + a.hours, 0);
   const adsPerDay = Math.round(
     ticked.reduce((s, a) => s + (input.apps[a.id] ?? 0) * a.adsPerHour, 0)
   );
@@ -196,6 +244,9 @@ export function computeWrapped(input: WrappedInput): WrappedResult | null {
   const top = perApp[0];
   return {
     total,
+    lifetime: total * years,
+    years,
+    sinceYear: WRAPPED_YEAR - years + 1,
     perApp,
     topApp: {
       id: top.id,
@@ -222,7 +273,7 @@ export function cleanHandle(raw: string): string | null {
   return HANDLE_RE.test(h) ? h : null;
 }
 
-/** e.g. { region: "w", apps: { instagram: 3, youtube: 0.5 } } -> "w-i3yh" */
+/** e.g. { region: "w", years: 10, apps: { instagram: 3, youtube: 0.5 } } -> "w10-i3yh" */
 export function encodeInput(input: WrappedInput): string {
   const pairs = APPS.filter((a) => (input.apps[a.id] ?? 0) > 0)
     .map((a) => {
@@ -230,20 +281,22 @@ export function encodeInput(input: WrappedInput): string {
       return opt ? a.code + opt.char : "";
     })
     .join("");
-  return `${input.region}-${pairs}`;
+  return `${input.region}${input.years}-${pairs}`;
 }
 
 export function decodeInput(code: string): WrappedInput | null {
-  const m = /^([new])-((?:[a-z][h12346]){1,10})$/.exec(code);
+  const m = /^([ucew])(\d{1,2})-((?:[a-z][h12346]){1,10})$/.exec(code);
   if (!m) return null;
+  const years = Number(m[2]);
+  if (!YEAR_OPTIONS.some((o) => o.years === years)) return null;
   const apps: WrappedInput["apps"] = {};
-  for (let i = 0; i < m[2].length; i += 2) {
-    const app = APPS.find((a) => a.code === m[2][i]);
-    const opt = HOUR_OPTIONS.find((o) => o.char === m[2][i + 1]);
+  for (let i = 0; i < m[3].length; i += 2) {
+    const app = APPS.find((a) => a.code === m[3][i]);
+    const opt = HOUR_OPTIONS.find((o) => o.char === m[3][i + 1]);
     if (!app || !opt || apps[app.id] !== undefined) return null;
     apps[app.id] = opt.hours;
   }
-  return { region: m[1] as RegionCode, apps };
+  return { region: m[1] as RegionCode, years, apps };
 }
 
 export function sharePath(handle: string, input: WrappedInput): string {
@@ -258,11 +311,15 @@ export const fmtNum = (n: number) => n.toLocaleString("en-US");
 /** Shown under "How we got these numbers". */
 export const WRAPPED_SOURCES: Array<{ label: string; href: string }> = [
   {
+    label: "Web3 Foundation, The Hidden Price of Free (May 2026): yearly value of one person's data by region",
+    href: "https://web3.foundation/hidden-price-of-free/web3-foundation-hidden-price-of-free-press-release.pdf",
+  },
+  {
     label: "Meta Q3 2026 results: $63.1B ad revenue, 3.64B daily active people",
     href: "https://investor.atmeta.com/investor-news/press-release-details/2026/Meta-Reports-Third-Quarter-2026-Results/default.aspx",
   },
   {
-    label: "Snap Q3 2026 results: ARPU by region",
+    label: "Snap Q3 2026 results: ad revenue per user",
     href: "https://www.sec.gov/Archives/edgar/data/0001564408/000156440826000063/snap-20261104xexx991pressr.htm",
   },
   {

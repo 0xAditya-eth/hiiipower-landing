@@ -81,8 +81,24 @@ export function WrappedStory({
           <Big>
             <CountUp to={r.total} prefix="$" />
           </Big>
-          <p className="text-xl text-white/80">off you.</p>
+          <p className="text-xl text-white/80">off your data.</p>
           <p className="mt-10 text-sm text-white/45">You got a feed.</p>
+        </>
+      ),
+    },
+    {
+      key: "lifetime",
+      body: (
+        <>
+          <Kicker>Since {r.sinceYear}</Kicker>
+          <p className="mt-8 text-xl text-white/80">
+            Over {r.years} years, that adds up to
+          </p>
+          <Big>
+            <CountUp to={r.lifetime} prefix="$" />
+          </Big>
+          <p className="text-xl text-white/80">made off you.</p>
+          <p className="mt-10 text-sm text-white/45">You never saw a cent of it.</p>
         </>
       ),
     },
@@ -94,7 +110,7 @@ export function WrappedStory({
           <p className="font-display mt-8 text-4xl font-semibold text-white">
             {r.topApp.name}
           </p>
-          <p className="mt-2 text-lg text-white/70">made the most off you.</p>
+          <p className="mt-2 text-lg text-white/70">made the most off you this year.</p>
           <Big>
             <CountUp to={r.topApp.value} prefix="$" />
           </Big>

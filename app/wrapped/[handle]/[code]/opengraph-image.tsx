@@ -13,10 +13,10 @@ export default async function Image({
 }) {
   const shared = await readSharedWrapped(params);
   const title = shared
-    ? `What big tech made off @${shared.handle}`
+    ? `What big tech made off @${shared.handle} in ${WRAPPED_YEAR}`
     : `Your ${WRAPPED_YEAR} Data Wrapped`;
   const hook = shared
-    ? `${WRAPPED_YEAR}. ${shared.result.topApp.name} made the most. See yours at hiiipower.app/your-worth`
+    ? `${fmtMoney(shared.result.lifetime)} since ${shared.result.sinceYear}. See yours at hiiipower.app/your-worth`
     : "What big tech made off you this year.";
   return renderOgCard({
     title,

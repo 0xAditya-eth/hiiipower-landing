@@ -23,7 +23,7 @@ export default function YourWorthPage() {
               </h1>
               <p className="mt-5 max-w-2xl text-sm leading-relaxed text-white/50 sm:text-base">
                 Pick your apps and how long you spend on them. Get your year in
-                slides: what they made off you, the hours, the ads, and a card
+                slides: what they made off you this year and since you joined, the hours, the ads, and a card
                 to share.
               </p>
             </HeroCascade>

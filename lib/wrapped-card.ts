@@ -77,17 +77,18 @@ export async function drawWrappedCard(
 
   ctx.fillStyle = STORY.fg;
   ctx.font = font(500, 46, "body");
-  ctx.fillText("Big tech made", cx, 520);
+  ctx.fillText("Big tech made", cx, 470);
 
   ctx.fillStyle = STORY.accent;
   fitFont(ctx, fmtMoney(r.total), 800, 230, 120, W - 120, "display");
-  ctx.fillText(fmtMoney(r.total), cx, 760);
+  ctx.fillText(fmtMoney(r.total), cx, 705);
 
   ctx.fillStyle = STORY.fg;
   ctx.font = font(500, 46, "body");
-  ctx.fillText(`off me in ${WRAPPED_YEAR}.`, cx, 850);
+  ctx.fillText(`off me in ${WRAPPED_YEAR}.`, cx, 795);
 
   const rows: Array<[string, string]> = [
+    [`Since ${r.sinceYear}`, fmtMoney(r.lifetime)],
     ["Top app", `${r.topApp.name} · ${fmtMoney(r.topApp.value)}`],
     ["Hours scrolled", fmtNum(r.hoursYear)],
     ["Ads seen", fmtNum(r.adsYear)],
@@ -95,7 +96,7 @@ export async function drawWrappedCard(
   ];
   const left = 120;
   const right = W - 120;
-  let y = 1030;
+  let y = 960;
   ctx.strokeStyle = "rgba(242, 241, 236, 0.12)";
   ctx.lineWidth = 2;
   for (const [label, value] of rows) {
@@ -111,7 +112,7 @@ export async function drawWrappedCard(
     ctx.fillStyle = STORY.fg;
     fitFont(ctx, value, 700, 40, 26, right - left - 300, "display");
     ctx.fillText(value, right, y);
-    y += 130;
+    y += 120;
   }
 
   ctx.textAlign = "center";

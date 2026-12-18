@@ -15,6 +15,7 @@ import {
 
 export function WrappedFacts({ result }: { result: WrappedResult }) {
   const facts: Array<[string, string]> = [
+    [`Since ${result.sinceYear}`, fmtMoney(result.lifetime)],
     ["Top app", `${result.topApp.name} · ${fmtMoney(result.topApp.value)}`],
     ["Hours scrolled", fmtNum(result.hoursYear)],
     ["Ads seen", fmtNum(result.adsYear)],

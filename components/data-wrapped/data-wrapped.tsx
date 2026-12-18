@@ -9,6 +9,7 @@ import {
   HOUR_OPTIONS,
   REGIONS,
   WRAPPED_YEAR,
+  YEAR_OPTIONS,
   cleanHandle,
   computeWrapped,
   sharePath,
@@ -26,12 +27,18 @@ function guessRegion(): RegionCode {
     const tz = Intl.DateTimeFormat().resolvedOptions().timeZone ?? "";
     if (tz.startsWith("Europe/")) return "e";
     if (
-      /^America\/(New_York|Chicago|Denver|Phoenix|Los_Angeles|Anchorage|Detroit|Boise|Indiana|Kentucky|North_Dakota|Adak|Juneau|Sitka|Metlakatla|Nome|Yakutat|Menominee|Toronto|Vancouver|Edmonton|Winnipeg|Halifax|St_Johns|Regina|Moncton|Glace_Bay|Goose_Bay|Whitehorse|Dawson|Iqaluit|Yellowknife)/.test(
+      /^America\/(New_York|Chicago|Denver|Phoenix|Los_Angeles|Anchorage|Detroit|Boise|Indiana|Kentucky|North_Dakota|Adak|Juneau|Sitka|Metlakatla|Nome|Yakutat|Menominee)/.test(
         tz
       ) ||
       tz === "Pacific/Honolulu"
     )
-      return "n";
+      return "u";
+    if (
+      /^America\/(Toronto|Vancouver|Edmonton|Winnipeg|Halifax|St_Johns|Regina|Moncton|Glace_Bay|Goose_Bay|Whitehorse|Dawson|Iqaluit|Yellowknife|Mexico_City|Cancun|Merida|Monterrey|Matamoros|Chihuahua|Ojinaga|Mazatlan|Bahia_Banderas|Hermosillo|Tijuana)/.test(
+        tz
+      )
+    )
+      return "c";
   } catch {
     /* fall through */
   }
@@ -69,6 +76,7 @@ function Chip({
 export function DataWrapped() {
   const [handle, setHandle] = React.useState("");
   const [region, setRegion] = React.useState<RegionCode>("w");
+  const [years, setYears] = React.useState(10);
   const [apps, setApps] = React.useState<Partial<Record<AppId, number>>>({});
   const [touched, setTouched] = React.useState(false);
   const [result, setResult] = React.useState<{
@@ -100,7 +108,7 @@ export function DataWrapped() {
     e.preventDefault();
     setTouched(true);
     if (!ready || !cleaned) return;
-    const input: WrappedInput = { region, apps };
+    const input: WrappedInput = { region, years, apps };
     const data = computeWrapped(input);
     if (!data) return;
     setResult({ handle: cleaned, input, data });
@@ -166,6 +174,24 @@ export function DataWrapped() {
                 onClick={() => setRegion(r.code)}
               >
                 {r.label}
+              </Chip>
+            ))}
+          </div>
+        </div>
+
+        <div>
+          <p className="mb-3 text-sm font-semibold text-white">
+            Years on social media
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {YEAR_OPTIONS.map((o) => (
+              <Chip
+                key={o.years}
+                active={years === o.years}
+                onClick={() => setYears(o.years)}
+                label={`${o.label} years`}
+              >
+                {o.label}
               </Chip>
             ))}
           </div>
