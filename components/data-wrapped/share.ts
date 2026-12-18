@@ -5,7 +5,7 @@ import { fmtMoney, WRAPPED_YEAR, type WrappedResult } from "@/lib/data-wrapped";
 import { drawWrappedCard } from "@/lib/wrapped-card";
 
 export function shareText(r: WrappedResult): string {
-  return `Big tech made ${fmtMoney(r.total)} off me in ${WRAPPED_YEAR}, and ${fmtMoney(r.lifetime)} since ${r.sinceYear}. ${r.top.name} took the most.\n\nSee yours:`;
+  return `Big tech made ${fmtMoney(r.total)} off me in ${WRAPPED_YEAR}, and ${fmtMoney(r.lifetime)} since ${r.sinceYear}. ${r.topApp.name} took the most.\n\nSee yours:`;
 }
 
 export function shareUrl(path: string): string {

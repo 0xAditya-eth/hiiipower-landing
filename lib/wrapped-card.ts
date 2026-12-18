@@ -4,7 +4,7 @@ import { STORY, fillCinemaBackground } from "@/lib/story-canvas";
 import {
   WRAPPED_YEAR,
   fmtMoney,
-  wrappedFacts,
+  fmtNum,
   type WrappedResult,
 } from "@/lib/data-wrapped";
 
@@ -87,7 +87,13 @@ export async function drawWrappedCard(
   ctx.font = font(500, 46, "body");
   ctx.fillText(`off me in ${WRAPPED_YEAR}.`, cx, 795);
 
-  const rows = wrappedFacts(r, true);
+  const rows: Array<[string, string]> = [
+    [`Since ${r.sinceYear}`, fmtMoney(r.lifetime)],
+    ["Top app", `${r.topApp.name} · ${fmtMoney(r.topApp.value)}`],
+    ["Hours scrolled", fmtNum(r.hoursYear)],
+    ["Ads seen", fmtNum(r.adsYear)],
+    ["My type", r.persona.name],
+  ];
   const left = 120;
   const right = W - 120;
   let y = 960;

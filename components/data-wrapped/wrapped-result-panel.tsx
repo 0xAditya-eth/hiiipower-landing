@@ -9,12 +9,18 @@ import { ShareButtons } from "@/components/data-wrapped/share-buttons";
 import {
   WRAPPED_YEAR,
   fmtMoney,
-  wrappedFacts,
+  fmtNum,
   type WrappedResult,
 } from "@/lib/data-wrapped";
 
 export function WrappedFacts({ result }: { result: WrappedResult }) {
-  const facts = wrappedFacts(result);
+  const facts: Array<[string, string]> = [
+    [`Since ${result.sinceYear}`, fmtMoney(result.lifetime)],
+    ["Top app", `${result.topApp.name} · ${fmtMoney(result.topApp.value)}`],
+    ["Hours scrolled", fmtNum(result.hoursYear)],
+    ["Ads seen", fmtNum(result.adsYear)],
+    ["Type", result.persona.name],
+  ];
   return (
     <dl className="divide-y divide-white/10 border-y border-white/10">
       {facts.map(([k, v]) => (

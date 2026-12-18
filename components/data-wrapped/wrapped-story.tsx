@@ -68,11 +68,8 @@ export function WrappedStory({
   path: string;
   onClose: () => void;
 }) {
-  const second = r.perCompany[1];
-  const metaApps =
-    r.top.id === "meta" && r.top.apps.length > 0
-      ? `${r.top.apps.join(", ").replace(/, ([^,]*)$/, " and $1")} ${r.top.apps.length > 1 ? "are" : "is"} Meta. `
-      : "";
+  const movies = Math.max(1, Math.round(r.hoursYear / 2));
+  const second = r.perApp[1];
 
   const slides: Slide[] = [
     {
@@ -109,17 +106,16 @@ export function WrappedStory({
       key: "top",
       body: (
         <>
-          <Kicker>Made the most</Kicker>
+          <Kicker>Top app</Kicker>
           <p className="font-display mt-8 text-4xl font-semibold text-white">
-            {r.top.name}
+            {r.topApp.name}
           </p>
           <p className="mt-2 text-lg text-white/70">made the most off you this year.</p>
           <Big>
-            <CountUp to={r.top.value} prefix="$" />
+            <CountUp to={r.topApp.value} prefix="$" />
           </Big>
           <p className="text-sm text-white/50">
-            {metaApps}
-            That&apos;s {r.top.share}% of your total
+            That&apos;s {r.topApp.share}% of your total
             {second ? `. ${second.name} came next with ${fmtMoney(second.value)}.` : "."}
           </p>
         </>
@@ -136,29 +132,27 @@ export function WrappedStory({
           </Big>
           <p className="text-xl text-white/80">hours this year.</p>
           <p className="mt-10 text-sm text-white/50">
-            That&apos;s {fmtNum(r.daysYear)} full days.
+            That&apos;s {fmtNum(r.daysYear)} full days, or about {fmtNum(movies)} movies.
           </p>
         </>
       ),
     },
-    ...(r.ads
-      ? [
-          {
-            key: "ads",
-            body: (
-              <>
-                <Kicker>Ads</Kicker>
-                <p className="mt-8 text-xl text-white/80">On {r.ads.app},</p>
-                <Big>1 in {r.ads.oneIn}</Big>
-                <p className="text-xl text-white/80">posts in your feed is an ad.</p>
-                <p className="mt-10 text-sm text-white/50">
-                  You gave {r.ads.app} {fmtNum(r.ads.hoursYear)} hours this year.
-                </p>
-              </>
-            ),
-          },
-        ]
-      : []),
+    {
+      key: "ads",
+      body: (
+        <>
+          <Kicker>Ads</Kicker>
+          <p className="mt-8 text-xl text-white/80">You saw about</p>
+          <Big>
+            <CountUp to={r.adsYear} />
+          </Big>
+          <p className="text-xl text-white/80">ads.</p>
+          <p className="mt-10 text-sm text-white/50">
+            Around {fmtNum(r.adsPerDay)} a day. Most of them were picked using your data.
+          </p>
+        </>
+      ),
+    },
     {
       key: "type",
       body: (
