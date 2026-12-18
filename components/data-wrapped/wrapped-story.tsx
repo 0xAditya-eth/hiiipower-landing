@@ -187,17 +187,12 @@ export function WrappedStory({
           </div>
           <div className="mt-5" onClick={(e) => e.stopPropagation()}>
             <ShareButtons handle={handle} result={r} path={path} />
-            <div className="mt-2 border-t border-white/10 pt-4">
-              <p className="text-sm text-white/70">
-                Real power over your data. HiiiPower has no ads and sells nothing you share.
-              </p>
-              <Link
-                href="/download"
-                className="mt-3 inline-flex items-center justify-center rounded-full border border-accent/60 px-5 py-2 text-sm font-medium text-accent transition hover:bg-accent/10"
-              >
-                Get HiiiPower on iPhone or Android
+            <p className="mt-1 text-sm text-white/60">
+              Own your data.{" "}
+              <Link href="/download" className="text-accent underline-offset-2 hover:underline">
+                Get HiiiPower
               </Link>
-            </div>
+            </p>
           </div>
         </div>
       ),

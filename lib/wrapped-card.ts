@@ -112,15 +112,11 @@ export async function drawWrappedCard(
   ctx.textAlign = "center";
   ctx.fillStyle = STORY.fg;
   ctx.font = font(800, 64, "display");
-  ctx.fillText("Own your data.", cx, 1580);
-
-  ctx.fillStyle = STORY.fg;
-  ctx.font = font(600, 34, "body");
-  ctx.fillText("HiiiPower: no ads, nothing you share is sold.", cx, 1645);
+  ctx.fillText("Own your data.", cx, 1610);
 
   ctx.fillStyle = STORY.muted;
-  ctx.font = font(500, 30, "body");
-  ctx.fillText("See yours at hiiipower.app/your-worth", cx, 1700);
+  ctx.font = font(500, 32, "body");
+  ctx.fillText("See yours at hiiipower.app/your-worth", cx, 1680);
 
   const logo = await loadImage("/share/tri-white.png");
   if (logo) {
