@@ -21,8 +21,9 @@ export function WrappedMethod() {
           the central figure, and five or more is the high end.
         </p>
         <p>
-          &quot;Since&quot; is this year&apos;s figure times your years on
-          social media, at today&apos;s value. We split the yearly figure
+          &quot;Since&quot; adds up your years on social media, with each
+          earlier year counted 5% lower than the one after it, since your data
+          was worth a little less each year you go back. We split the yearly figure
           across your apps by what each one earns from an hour of your time,
           using each company&apos;s ad revenue per user from its own results.
           Meta reports one figure across Facebook, Instagram, WhatsApp and
@@ -30,7 +31,9 @@ export function WrappedMethod() {
           results, so theirs come from industry estimates.
         </p>
         <p>
-          Ads seen is a rough count from typical ad load per hour. Your @ only
+          Ads seen is a rough count from typical ad load per hour, taken about
+          25% lower because not every minute in an app is spent in the feed
+          where ads show. Your @ only
           labels your card. We can&apos;t see your account, and nothing you
           enter is stored.
         </p>

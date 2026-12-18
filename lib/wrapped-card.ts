@@ -48,7 +48,33 @@ function loadImage(src: string): Promise<HTMLImageElement | null> {
   });
 }
 
-/** 1080x1920 story card: handle, total, four facts, footer. */
+function roundRect(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number
+) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+function setSpacing(ctx: CanvasRenderingContext2D, px: number) {
+  // letterSpacing is newer canvas API; older browsers just ignore it.
+  (ctx as CanvasRenderingContext2D & { letterSpacing?: string }).letterSpacing = `${px}px`;
+}
+
+/**
+ * 1080x1920 story card. Everything sits between y 250 and 1700 so Instagram's
+ * top bar and reply box don't cover it. Left-aligned poster: handle, the
+ * year's total, four stat tiles, the persona as a sticker, then the footer.
+ */
 export async function drawWrappedCard(
   handle: string,
   r: WrappedResult
@@ -61,76 +87,119 @@ export async function drawWrappedCard(
   canvas.height = STORY.height;
   const ctx = canvas.getContext("2d", { alpha: false })!;
   const W = STORY.width;
-  const cx = W / 2;
+  const H = STORY.height;
+  const L = 90;
+  const R = W - 90;
+  const inner = R - L;
 
   fillCinemaBackground(ctx);
-  ctx.textAlign = "center";
+  // A stronger glow behind the number so the card reads as one bold colour.
+  const glow = ctx.createRadialGradient(W * 0.85, H * 0.3, 0, W * 0.85, H * 0.3, W * 0.9);
+  glow.addColorStop(0, "rgba(255, 51, 102, 0.38)");
+  glow.addColorStop(0.5, "rgba(255, 51, 102, 0.1)");
+  glow.addColorStop(1, "rgba(255, 51, 102, 0)");
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, W, H);
+
   ctx.textBaseline = "alphabetic";
 
+  // Header: logo + name, year label on the right.
+  const logo = await loadImage("/share/tri-white.png");
+  let nameX = L;
+  if (logo) {
+    const size = 44;
+    ctx.drawImage(logo, L, 262, size, size * (logo.height / logo.width));
+    nameX = L + size + 16;
+  }
+  ctx.textAlign = "left";
+  ctx.fillStyle = STORY.fg;
+  ctx.font = font(700, 32, "display");
+  ctx.fillText("HiiiPower", nameX, 300);
+  ctx.textAlign = "right";
   ctx.fillStyle = STORY.muted;
-  ctx.font = font(600, 30, "body");
-  ctx.fillText(`MY ${WRAPPED_YEAR} DATA WRAPPED`, cx, 220);
+  setSpacing(ctx, 4);
+  ctx.font = font(600, 26, "body");
+  ctx.fillText(`${WRAPPED_YEAR} DATA WRAPPED`, R, 298);
+  setSpacing(ctx, 0);
 
+  // Headline.
+  ctx.textAlign = "left";
   ctx.fillStyle = STORY.fg;
-  fitFont(ctx, `@${handle}`, 700, 64, 36, W - 160, "display");
-  ctx.fillText(`@${handle}`, cx, 310);
+  fitFont(ctx, `@${handle}`, 700, 58, 34, inner, "display");
+  ctx.fillText(`@${handle}`, L, 440);
 
-  ctx.fillStyle = STORY.fg;
-  ctx.font = font(500, 46, "body");
-  ctx.fillText("Big tech made", cx, 470);
+  ctx.fillStyle = "rgba(242, 241, 236, 0.75)";
+  ctx.font = font(500, 48, "body");
+  ctx.fillText("Big tech made", L, 530);
 
   ctx.fillStyle = STORY.accent;
-  fitFont(ctx, fmtMoney(r.total), 800, 230, 120, W - 120, "display");
-  ctx.fillText(fmtMoney(r.total), cx, 705);
+  fitFont(ctx, fmtMoney(r.total), 800, 330, 140, inner, "display");
+  ctx.fillText(fmtMoney(r.total), L - 6, 800);
 
-  ctx.fillStyle = STORY.fg;
-  ctx.font = font(500, 46, "body");
-  ctx.fillText(`off me in ${WRAPPED_YEAR}.`, cx, 795);
+  ctx.fillStyle = "rgba(242, 241, 236, 0.75)";
+  ctx.font = font(500, 48, "body");
+  ctx.fillText(`off my data in ${WRAPPED_YEAR}.`, L, 885);
 
-  const rows: Array<[string, string]> = [
-    [`Since ${r.sinceYear}`, fmtMoney(r.lifetime)],
-    ["Top app", `${r.topApp.name} · ${fmtMoney(r.topApp.value)}`],
-    ["Hours scrolled", fmtNum(r.hoursYear)],
-    ["Ads seen", fmtNum(r.adsYear)],
-    ["My type", r.persona.name],
+  // Four stat tiles.
+  const tiles: Array<{ label: string; value: string; accent?: boolean }> = [
+    { label: "ADS SEEN", value: fmtNum(r.adsYear), accent: true },
+    { label: "HOURS SCROLLED", value: fmtNum(r.hoursYear) },
+    { label: "TOP APP", value: r.topApp.name },
+    { label: `SINCE ${r.sinceYear}`, value: fmtMoney(r.lifetime) },
   ];
-  const left = 120;
-  const right = W - 120;
-  let y = 960;
-  ctx.strokeStyle = "rgba(242, 241, 236, 0.12)";
-  ctx.lineWidth = 2;
-  for (const [label, value] of rows) {
-    ctx.beginPath();
-    ctx.moveTo(left, y - 70);
-    ctx.lineTo(right, y - 70);
-    ctx.stroke();
+  const gap = 22;
+  const tw = (inner - gap) / 2;
+  const th = 200;
+  const top = 960;
+  tiles.forEach((t, idx) => {
+    const x = L + (idx % 2) * (tw + gap);
+    const y = top + Math.floor(idx / 2) * (th + gap);
+    roundRect(ctx, x, y, tw, th, 36);
+    ctx.fillStyle = t.accent ? STORY.accent : "rgba(255, 255, 255, 0.07)";
+    ctx.fill();
+    if (!t.accent) {
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.1)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
     ctx.textAlign = "left";
-    ctx.fillStyle = STORY.muted;
-    ctx.font = font(500, 34, "body");
-    ctx.fillText(label, left, y);
-    ctx.textAlign = "right";
-    ctx.fillStyle = STORY.fg;
-    fitFont(ctx, value, 700, 40, 26, right - left - 300, "display");
-    ctx.fillText(value, right, y);
-    y += 120;
-  }
+    ctx.fillStyle = t.accent ? "rgba(6, 6, 6, 0.7)" : STORY.muted;
+    setSpacing(ctx, 3);
+    ctx.font = font(600, 24, "body");
+    ctx.fillText(t.label, x + 36, y + 66);
+    setSpacing(ctx, 0);
+    ctx.fillStyle = t.accent ? STORY.bg : STORY.fg;
+    fitFont(ctx, t.value, 800, 76, 40, tw - 72, "display");
+    ctx.fillText(t.value, x + 36, y + 160);
+  });
 
-  ctx.textAlign = "center";
+  // Persona as a tilted sticker.
+  const persona = `I'm ${r.persona.name}`;
+  ctx.save();
+  ctx.font = font(800, 50, "display");
+  fitFont(ctx, persona, 800, 50, 32, inner - 80, "display");
+  const pw = ctx.measureText(persona).width + 80;
+  const py = 1475;
+  ctx.translate(L + pw / 2, py);
+  ctx.rotate(-0.035);
+  roundRect(ctx, -pw / 2, -55, pw, 110, 55);
   ctx.fillStyle = STORY.fg;
-  ctx.font = font(800, 64, "display");
-  ctx.fillText("Own your data.", cx, 1610);
+  ctx.fill();
+  ctx.fillStyle = STORY.bg;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(persona, 0, 4);
+  ctx.restore();
+  ctx.textBaseline = "alphabetic";
 
+  // Footer.
+  ctx.textAlign = "left";
+  ctx.fillStyle = STORY.fg;
+  ctx.font = font(800, 52, "display");
+  ctx.fillText("Own your data.", L, 1625);
   ctx.fillStyle = STORY.muted;
-  ctx.font = font(500, 32, "body");
-  ctx.fillText("See yours at hiiipower.app/your-worth", cx, 1680);
-
-  const logo = await loadImage("/share/tri-white.png");
-  if (logo) {
-    const size = 56;
-    ctx.globalAlpha = 0.9;
-    ctx.drawImage(logo, cx - size / 2, 1750, size, size * (logo.height / logo.width));
-    ctx.globalAlpha = 1;
-  }
+  ctx.font = font(500, 30, "body");
+  ctx.fillText("See yours at hiiipower.app/your-worth", L, 1680);
 
   return new Promise((resolve, reject) =>
     canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("toBlob failed"))), "image/png")

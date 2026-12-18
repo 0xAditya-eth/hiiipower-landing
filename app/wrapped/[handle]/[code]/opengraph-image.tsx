@@ -1,5 +1,5 @@
 import { ACCENT, ogContentType, ogSize, renderOgCard } from "@/lib/og-card";
-import { WRAPPED_YEAR, fmtMoney } from "@/lib/data-wrapped";
+import { WRAPPED_YEAR, fmtMoney, fmtNum } from "@/lib/data-wrapped";
 import { readSharedWrapped } from "./result";
 
 export const alt = `A ${WRAPPED_YEAR} Data Wrapped from HiiiPower`;
@@ -16,7 +16,7 @@ export default async function Image({
     ? `What big tech made off @${shared.handle} in ${WRAPPED_YEAR}`
     : `Your ${WRAPPED_YEAR} Data Wrapped`;
   const hook = shared
-    ? `${fmtMoney(shared.result.lifetime)} since ${shared.result.sinceYear}. See yours at hiiipower.app/your-worth`
+    ? `About ${fmtNum(shared.result.adsYear)} ads seen this year. See yours at hiiipower.app/your-worth`
     : "What big tech made off you this year.";
   return renderOgCard({
     title,

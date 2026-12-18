@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { WRAPPED_YEAR, fmtMoney, sharePath } from "@/lib/data-wrapped";
+import { WRAPPED_YEAR, fmtMoney, fmtNum, sharePath } from "@/lib/data-wrapped";
 import { readSharedWrapped } from "./result";
 import { SharedWrappedView } from "@/components/data-wrapped/shared-wrapped-view";
 
@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   if (!shared) return {};
   const { handle, result } = shared;
   const title = `Big tech made ${fmtMoney(result.total)} off @${handle} in ${WRAPPED_YEAR}`;
-  const description = `And ${fmtMoney(result.lifetime)} since ${result.sinceYear}. ${result.topApp.name} made the most. See yours in about 20 seconds.`;
+  const description = `About ${fmtNum(result.adsYear)} ads seen this year. ${result.topApp.name} made the most. See yours in about 20 seconds.`;
   const url = sharePath(handle, shared.input);
   return {
     title: { absolute: title },

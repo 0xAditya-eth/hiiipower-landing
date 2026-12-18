@@ -171,11 +171,11 @@ export function WrappedStory({
       body: (
         <div className="w-full">
           <Kicker>@{handle} · {WRAPPED_YEAR} Data Wrapped</Kicker>
-          <p className="mt-6 text-white/60">Big tech made</p>
+          <p className="mt-4 text-white/60">Big tech made</p>
           <p className="font-display text-5xl font-semibold tracking-tight text-accent">
             {fmtMoney(r.total)}
           </p>
-          <p className="mb-5 text-white/60">off you in {WRAPPED_YEAR}.</p>
+          <p className="mb-4 text-white/60">off you in {WRAPPED_YEAR}.</p>
           <div className="text-left">
             <WrappedFacts result={r} />
           </div>
@@ -279,7 +279,7 @@ export function WrappedStory({
         </div>
 
         <div
-          className="relative flex flex-1 cursor-pointer select-none items-center justify-center overflow-y-auto px-7 py-4 text-center"
+          className="relative flex min-h-0 flex-1 cursor-pointer select-none flex-col overflow-y-auto overscroll-contain px-7 py-4 text-center"
           onClick={onTap}
         >
           <AnimatePresence mode="wait">
@@ -289,7 +289,9 @@ export function WrappedStory({
               animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
               exit={{ opacity: 0, y: -16, filter: "blur(6px)" }}
               transition={{ duration: 0.45, ease: cinemaEase }}
-              className="w-full"
+              // my-auto centres short slides; a slide taller than the screen
+              // starts at the top and scrolls instead of being cut off above.
+              className="my-auto w-full"
             >
               {current.body}
             </motion.div>

@@ -151,11 +151,32 @@ export function yearlyValue(code: RegionCode, hoursPerDay: number): number {
   return high;
 }
 
+/**
+ * The ad-load rates above are typical figures for an hour of active scrolling.
+ * Real sessions include time in DMs, stories and search with fewer ads, so the
+ * count is taken about 25% lower than those rates.
+ */
+export const ADS_EASE = 0.75;
+
+/**
+ * Each earlier year counts a little less than the one after it, because the
+ * value of personal data has grown year on year. 5% a year is kept on the low
+ * side of how fast ad revenue per user has grown.
+ */
+export const PAST_YEAR_DROP = 0.05;
+
+/** This year's value plus each earlier year, each 5% lower than the next. */
+export function lifetimeValue(total: number, years: number): number {
+  let sum = 0;
+  for (let k = 0; k < years; k++) sum += total * Math.pow(1 - PAST_YEAR_DROP, k);
+  return Math.round(sum / 10) * 10;
+}
+
 function personaFor(totalHours: number, top: AppId): Persona {
   if (totalHours >= 7) {
     return {
       name: "The 2 AM Scroller",
-      line: "You said one more at midnight. It was 2 AM.",
+      line: "You put the phone down at 1. Picked it back up at 1:02.",
     };
   }
   if (totalHours < 1.5) {
@@ -237,14 +258,14 @@ export function computeWrapped(input: WrappedInput): WrappedResult | null {
   perApp.sort((a, b) => b.value - a.value || b.hours - a.hours);
   const total = perApp.reduce((s, a) => s + a.value, 0);
   const adsPerDay = Math.round(
-    ticked.reduce((s, a) => s + (input.apps[a.id] ?? 0) * a.adsPerHour, 0)
+    ticked.reduce((s, a) => s + (input.apps[a.id] ?? 0) * a.adsPerHour, 0) * ADS_EASE
   );
   const byHours = [...perApp].sort((a, b) => b.hours - a.hours || b.value - a.value);
 
   const top = perApp[0];
   return {
     total,
-    lifetime: total * years,
+    lifetime: lifetimeValue(total, years),
     years,
     sinceYear: WRAPPED_YEAR - years + 1,
     perApp,
