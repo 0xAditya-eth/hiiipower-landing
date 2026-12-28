@@ -84,9 +84,9 @@ export async function drawLifeCard(r: LifeResult): Promise<Blob> {
   ctx.font = storyFont("600", 38, "body");
   const wake = `${Math.round(r.wakingShare * 100)}% of my waking hours.`;
   ctx.fillText(wake, W / 2, gridBottom + 140);
-  if (r.spanishTimes >= 1) {
+  if (r.moonTrips >= 1) {
     ctx.fillText(
-      `Enough to learn Spanish ${fmtInt(r.spanishTimes)} ${r.spanishTimes === 1 ? "time" : "times"}.`,
+      `Enough to fly to the Moon and back ${fmtInt(r.moonTrips)} ${r.moonTrips === 1 ? "time" : "times"}.`,
       W / 2,
       gridBottom + 196
     );

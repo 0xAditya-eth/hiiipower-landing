@@ -284,16 +284,15 @@ export function LifeOnPhone({ sharedYears }: { sharedYears?: number }) {
                 </p>
               </div>
 
-              {r.spanishTimes >= 1 ? (
+              {r.moonTrips >= 1 ? (
                 <p className="text-center text-base leading-relaxed text-white/80 sm:text-lg">
-                  That&apos;s {fmtInt(r.phoneHours)} hours. The US Foreign
-                  Service Institute says a diplomat needs 600 to 750 class
-                  hours to work in Spanish. Even at 750, you could learn
-                  Spanish{" "}
+                  That&apos;s {fmtInt(r.phoneHours)} hours. Apollo 11 went to
+                  the Moon, walked on it and came home in 195 hours. You could
+                  do the whole trip{" "}
                   <span className="text-[#ff3366]">
-                    {fmtInt(r.spanishTimes)} {r.spanishTimes === 1 ? "time" : "times"}
+                    {fmtInt(r.moonTrips)} {r.moonTrips === 1 ? "time" : "times"}
                   </span>
-                  , forget it, and learn it again.
+                  , and still be scrolling.
                 </p>
               ) : null}
 

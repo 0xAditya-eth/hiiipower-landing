@@ -30,11 +30,10 @@ export const MAX_PHONE_MINUTES = 12 * 60;
 export const WAKING_HOURS = 16;
 
 /**
- * Class hours the US Foreign Service Institute gives for an English speaker to
- * reach professional working proficiency in Spanish: 600 to 750 (24 to 30
- * weeks). We use the top of the range.
+ * Apollo 11, launch to splashdown: 195 hours, 18 minutes, 35 seconds
+ * (NASA, Apollo 11 Mission Overview).
  */
-export const SPANISH_CLASS_HOURS = 750;
+export const APOLLO11_HOURS = 195 + 18 / 60 + 35 / 3600;
 
 /** Remaining years never drop below this, so older visitors still get a grid. */
 export const MIN_REMAINING_YEARS = 5;
@@ -58,7 +57,7 @@ export type LifeResult = {
   remainingMonths: number;
   phoneMonths: number;
   phoneHours: number;
-  spanishTimes: number;
+  moonTrips: number;
 };
 
 export function computeLife(age: number, country: CountryKey, minutesPerDay: number): LifeResult {
@@ -81,7 +80,7 @@ export function computeLife(age: number, country: CountryKey, minutesPerDay: num
     remainingMonths,
     phoneMonths,
     phoneHours,
-    spanishTimes: Math.floor(phoneHours / SPANISH_CLASS_HOURS),
+    moonTrips: Math.floor(phoneHours / APOLLO11_HOURS),
   };
 }
 
@@ -126,7 +125,7 @@ export const LIFE_SOURCES: Array<{ label: string; href: string }> = [
   },
   {
     label:
-      "600 to 750 class hours to learn Spanish to professional level: US Department of State, Foreign Service Institute",
-    href: "https://2017-2021.state.gov/foreign-language-training/",
+      "Apollo 11 took 195 hours, 18 minutes from launch to splashdown: NASA, Apollo 11 Mission Overview",
+    href: "https://www.nasa.gov/missions/apollo/apollo-11/apollo-11-mission-overview/",
   },
 ];
