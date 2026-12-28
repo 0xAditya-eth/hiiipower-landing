@@ -15,6 +15,7 @@ const pages: Array<{
   { path: "/ai-or-not", changeFrequency: "weekly", priority: 0.8 },
   { path: "/your-worth", changeFrequency: "weekly", priority: 0.8 },
   { path: "/wrapped", changeFrequency: "weekly", priority: 0.8 },
+  { path: "/real-friends", changeFrequency: "weekly", priority: 0.8 },
   ...CONTENT_PAGES.map((p) => ({
     path: `/${p.slug}`,
     changeFrequency: "monthly" as const,
