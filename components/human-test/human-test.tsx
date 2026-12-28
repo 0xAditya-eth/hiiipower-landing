@@ -97,7 +97,7 @@ function RoundView({ round, onAnswer }: { round: Round; onAnswer: (v: RoundAnswe
                 type="button"
                 aria-pressed={on}
                 onClick={() => setPicked((p) => (on ? p.filter((x) => x !== i) : [...p, i]))}
-                className={`relative flex aspect-square items-center justify-center p-2 text-center text-[13px] leading-snug font-medium transition-all sm:text-sm ${
+                className={`relative flex min-h-[96px] items-center justify-center p-2 pt-6 text-center text-[12px] leading-snug font-medium transition-all sm:text-sm ${
                   on ? "scale-[0.9] bg-[#ff3366]/25 text-white" : "bg-[#181818] text-white/80 hover:bg-[#222]"
                 }`}
               >
