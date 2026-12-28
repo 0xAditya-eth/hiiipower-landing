@@ -123,19 +123,28 @@ export async function drawHumanCard(r: HumanResult): Promise<Blob> {
   ctx.fillStyle = STORY.fg;
   ctx.font = storyFont("500", 44, "body");
   const lines = wrap(ctx, r.label.line, W - pad * 2);
-  lines.slice(0, 3).forEach((l, i) => ctx.fillText(l, W / 2, 1310 + i * 60));
+  const shown = lines.slice(0, 2);
+  shown.forEach((l, i) => ctx.fillText(l, W / 2, 1300 + i * 58));
+
+  // The funniest giveaway, if there was one.
+  if (r.tells[0]) {
+    ctx.fillStyle = STORY.accent;
+    ctx.font = storyFont("500", 32, "body");
+    const tell = wrap(ctx, `The giveaway: ${r.tells[0]}`, W - pad * 2).slice(0, 2);
+    tell.forEach((l, i) => ctx.fillText(l, W / 2, 1300 + shown.length * 58 + 20 + i * 44));
+  }
 
   ctx.fillStyle = STORY.muted;
   ctx.font = storyFont("500", 34, "body");
-  ctx.fillText("Bots were 51% of web traffic in 2024.", W / 2, 1480);
+  ctx.fillText("Bots were 51% of web traffic in 2024.", W / 2, 1500);
 
   ctx.fillStyle = STORY.fg;
   ctx.font = storyFont("700", 64);
-  ctx.fillText("Prove you are.", W / 2, 1570);
+  ctx.fillText("Prove you are.", W / 2, 1590);
 
   ctx.fillStyle = STORY.muted;
   ctx.font = storyFont("600", 36, "body");
-  ctx.fillText("hiiipower.app/human-test", W / 2, 1640);
+  ctx.fillText("hiiipower.app/human-test", W / 2, 1660);
 
   return await new Promise<Blob>((resolve, reject) =>
     canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("toBlob failed"))), "image/png")

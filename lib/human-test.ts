@@ -1,5 +1,5 @@
 /**
- * "Prove you're human": a reverse CAPTCHA. Eight small challenges that only
+ * "Prove you're human": a reverse CAPTCHA. Ten small challenges that only
  * make sense if you've lived a human life. Scoring is a joke with rules: a
  * robotic answer (too tidy, too calm, too fast, skipped feeling) costs points.
  * Nothing the player types leaves the browser.
@@ -136,6 +136,30 @@ export const ROUNDS: Round[] = [
     botIndex: 3,
   },
   {
+    kind: "choice",
+    id: "voice",
+    prompt: "A friend sends you a 4-minute voice note. You:",
+    options: [
+      "Listen at 2x and still skip the middle",
+      "Wait until you're \"in the right headspace\"",
+      "Reply with a 6-minute voice note",
+      "Listen once, start to finish, at normal speed",
+    ],
+    botIndex: 3,
+  },
+  {
+    kind: "choice",
+    id: "alarm",
+    prompt: "Your alarm goes off on a Monday. You:",
+    options: [
+      "Snooze. Snooze. Snooze.",
+      "Lie there and negotiate with the ceiling",
+      "Check your phone for 40 minutes in bed",
+      "Get up at once, fully rested",
+    ],
+    botIndex: 3,
+  },
+  {
     kind: "text",
     id: "smell",
     prompt: "Last one. Describe a smell from your childhood in three words.",
@@ -187,6 +211,8 @@ export function scoreRound(round: Round, a: RoundAnswer): { penalty: number; tel
         const tells: Record<string, string> = {
           battery: "You calmly found a charger at 1%. That's not a person, that's a manual.",
           k: "\"k.\" did nothing to you. Fascinating.",
+          voice: "You listened to a whole voice note at normal speed. No human has ever done this.",
+          alarm: "You got up at once, fully rested. On a Monday.",
           cake: "You optimised your calorie intake at a party.",
         };
         return { penalty: 7, tell: tells[round.id] };

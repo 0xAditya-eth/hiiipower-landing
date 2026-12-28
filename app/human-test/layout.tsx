@@ -11,7 +11,7 @@ export const metadata: Metadata = pageMetadata({
   path: "/human-test",
   title: "The Reverse CAPTCHA: Prove You're Human",
   description:
-    "Eight challenges only a person would get right. No traffic lights. Find out how human you are, then dare a friend to beat it. A free game from HiiiPower.",
+    "Ten challenges only a person would get right. No traffic lights. Find out how human you are, then dare a friend to beat it. A free game from HiiiPower.",
   socialTitle: "The reverse CAPTCHA: prove you're human",
 });
 

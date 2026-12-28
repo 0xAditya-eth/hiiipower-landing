@@ -8,7 +8,7 @@ export const contentType = ogContentType;
 export default async function Image() {
   return renderOgCard({
     title: "Prove you're human",
-    hook: "The reverse CAPTCHA. Eight things only a person gets right.",
+    hook: "The reverse CAPTCHA. Ten things only a person gets right.",
     children: <CaptchaOg />,
   });
 }

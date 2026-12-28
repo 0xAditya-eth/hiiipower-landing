@@ -335,7 +335,7 @@ export function HumanTest({ sharedPct }: { sharedPct?: number }) {
                     <span className="text-white/50">Now prove you&apos;re a person.</span>
                   </h1>
                   <p className="mt-5 text-sm leading-relaxed text-white/50 sm:text-base">
-                    Eight challenges. No traffic lights, no crosswalks. Just
+                    Ten challenges. No traffic lights, no crosswalks. Just
                     things only a human would get right. About a minute.
                   </p>
                   <div className="mt-8">

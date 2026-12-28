@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: { params: Promise<{ pct: stri
   if (pct === null) return {};
   const title = shareTitle(pct);
   const description =
-    "The reverse CAPTCHA: eight challenges only a person would get right. No traffic lights. See how human you are.";
+    "The reverse CAPTCHA: ten challenges only a person would get right. No traffic lights. See how human you are.";
   return {
     title: { absolute: title },
     description,
