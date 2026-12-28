@@ -270,12 +270,12 @@ export function FocusThief({ sharedDays }: { sharedDays?: number }) {
                     {r.capped ? (
                       <>
                         A ping every {fmtGap(r.pingGap)} you&apos;re awake. Getting back
-                        takes 23. <span className="text-[#ff3366]">You never fully get back.</span>
+                        takes 23 minutes. <span className="text-[#ff3366]">You never fully get back.</span>
                       </>
                     ) : (
                       <>
                         A ping every {fmtGap(r.pingGap)} you&apos;re awake. Getting back
-                        takes 23.
+                        takes 23 minutes.
                       </>
                     )}
                   </p>

@@ -51,7 +51,7 @@ export async function drawFocusCard(r: FocusResult): Promise<Blob> {
   ctx.fillStyle = STORY.muted;
   ctx.font = storyFont("500", 32, "body");
   ctx.fillText(
-    r.pings > 0 ? `A ping every ${fmtGap(r.pingGap)}. Getting back takes 23.` : "Zero pings. Total focus.",
+    r.pings > 0 ? `A ping every ${fmtGap(r.pingGap)}. Getting back takes 23 minutes.` : "Zero pings. Total focus.",
     W / 2,
     650
   );
