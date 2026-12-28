@@ -15,7 +15,7 @@ export default async function Image({ params }: { params: Promise<{ pct: string 
   const pct = Number.isInteger(raw) ? Math.min(Math.max(raw, 0), MAX_SHARE_PCT) : 0;
   return renderOgCard({
     title: `I'm ${pct}% human. Prove you are.`,
-    hook: "The reverse CAPTCHA. No traffic lights. Only things a person gets right.",
+    hook: "The reverse CAPTCHA. Eight things only a person gets right.",
     children: <CaptchaOg pct={pct} />,
   });
 }

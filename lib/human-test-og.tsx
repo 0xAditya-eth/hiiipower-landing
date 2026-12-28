@@ -30,13 +30,16 @@ export function CaptchaOg({ pct }: { pct?: number }) {
             fontWeight: 700,
           }}
         >
-          {checked ? "✓" : "✕"}
+          <svg width="34" height="34" viewBox="0 0 24 24">
+            {checked ? (
+              <path d="M4 12.5l5 5L20 6" fill="none" stroke="#1aa260" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
+            ) : (
+              <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="#ff3366" strokeWidth="3.5" strokeLinecap="round" />
+            )}
+          </svg>
         </div>
         <div style={{ display: "flex", fontSize: 32, color: "#1b1b1b", fontWeight: 600 }}>I&apos;m not a robot</div>
       </div>
-      {pct !== undefined ? (
-        <div style={{ display: "flex", fontSize: 64, fontWeight: 800, color: "#ff3366" }}>{`${pct}% human`}</div>
-      ) : null}
     </div>
   );
 }
