@@ -21,6 +21,24 @@ function font(weight: number, size: number, role: "display" | "body") {
   return `${weight} ${size}px ${siteFamily(role)}`;
 }
 
+/** Largest size (down to min) at which text fits maxWidth; sets ctx.font. */
+function fitFont(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  weight: number,
+  size: number,
+  min: number,
+  maxWidth: number,
+  role: "display" | "body"
+) {
+  let s = size;
+  ctx.font = font(weight, s, role);
+  while (s > min && ctx.measureText(text).width > maxWidth) {
+    s -= 4;
+    ctx.font = font(weight, s, role);
+  }
+}
+
 function setSpacing(ctx: CanvasRenderingContext2D, px: number) {
   (ctx as CanvasRenderingContext2D & { letterSpacing?: string }).letterSpacing = `${px}px`;
 }
@@ -107,8 +125,9 @@ export async function drawRealFriendsCard(
   // Big number
   const zero = r.strangerPct === 0;
   ctx.fillStyle = STORY.accent;
-  ctx.font = font(800, zero ? 260 : 300, "display");
-  ctx.fillText(zero ? "0%" : `${r.strangerPct}%`, W / 2, 470);
+  const big = `${r.strangerPct}%`;
+  fitFont(ctx, big, 800, zero ? 260 : 300, 160, W - 160, "display");
+  ctx.fillText(big, W / 2, 470);
 
   ctx.fillStyle = STORY.fg;
   ctx.font = font(700, 62, "display");
@@ -136,7 +155,7 @@ export async function drawRealFriendsCard(
 
   // Type
   ctx.fillStyle = STORY.fg;
-  ctx.font = font(800, 76, "display");
+  fitFont(ctx, r.type.name, 800, 76, 48, W - 180, "display");
   ctx.fillText(r.type.name, W / 2, 1610);
 
   ctx.fillStyle = "rgba(242, 241, 236, 0.72)";

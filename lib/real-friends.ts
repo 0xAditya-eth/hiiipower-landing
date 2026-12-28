@@ -51,7 +51,7 @@ export const TYPES: Record<FriendType["key"], FriendType> = {
   stadium: {
     key: "stadium",
     name: "Stadium",
-    line: "You follow more people than your brain can put names to. They're cheering. You can't see a single face.",
+    line: "You follow more people than your brain can name. Great view. No idea who anyone is.",
   },
 };
 
