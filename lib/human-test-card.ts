@@ -91,11 +91,21 @@ export async function drawHumanCard(r: HumanResult): Promise<Blob> {
 
   // Big number
   ctx.fillStyle = STORY.accent;
-  ctx.font = storyFont("800", 330);
-  ctx.fillText(`${r.pct}%`, W / 2, 860);
+  let big = 330;
+  ctx.font = storyFont("800", big);
+  while (ctx.measureText(`${r.pct}%`).width > W - pad * 2 && big > 120) {
+    big -= 10;
+    ctx.font = storyFont("800", big);
+  }
+  ctx.fillText(`${r.pct}%`, W / 2, 840);
   ctx.fillStyle = STORY.fg;
-  ctx.font = storyFont("800", 150);
-  ctx.fillText("HUMAN", W / 2, 1020);
+  let human = 150;
+  ctx.font = storyFont("800", human);
+  while (ctx.measureText("HUMAN").width > W - pad * 2 && human > 60) {
+    human -= 6;
+    ctx.font = storyFont("800", human);
+  }
+  ctx.fillText("HUMAN", W / 2, 1010);
 
   // Label sticker
   ctx.save();
@@ -115,9 +125,13 @@ export async function drawHumanCard(r: HumanResult): Promise<Blob> {
   const lines = wrap(ctx, r.label.line, W - pad * 2);
   lines.slice(0, 3).forEach((l, i) => ctx.fillText(l, W / 2, 1310 + i * 60));
 
+  ctx.fillStyle = STORY.muted;
+  ctx.font = storyFont("500", 34, "body");
+  ctx.fillText("Bots were 51% of web traffic in 2024.", W / 2, 1480);
+
   ctx.fillStyle = STORY.fg;
   ctx.font = storyFont("700", 64);
-  ctx.fillText("Prove you are.", W / 2, 1560);
+  ctx.fillText("Prove you are.", W / 2, 1570);
 
   ctx.fillStyle = STORY.muted;
   ctx.font = storyFont("600", 36, "body");
