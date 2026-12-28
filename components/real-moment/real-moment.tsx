@@ -215,12 +215,12 @@ export function RealMoment() {
 
   const snap = React.useCallback(() => {
     const v = videoRef.current;
-    if (!v || !v.videoWidth) return;
+    if (!v || !v.videoWidth) return false;
     const c = document.createElement("canvas");
     c.width = v.videoWidth;
     c.height = v.videoHeight;
     const ctx = c.getContext("2d");
-    if (!ctx) return;
+    if (!ctx) return false;
     if (facing === "user") {
       ctx.translate(c.width, 0);
       ctx.scale(-1, 1);
@@ -233,6 +233,7 @@ export function RealMoment() {
       localStorage.setItem(DAY_KEY, dayKey());
     } catch {}
     setTimeout(() => resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
+    return true;
   }, [facing, stopStream]);
 
   const go = () => {
@@ -243,8 +244,12 @@ export function RealMoment() {
   React.useEffect(() => {
     if (phase !== "countdown") return;
     if (count === 0) {
-      snap();
-      return;
+      // Camera not streaming frames yet: try again shortly instead of hanging.
+      if (snap()) return;
+      const retry = setInterval(() => {
+        if (snap()) clearInterval(retry);
+      }, 150);
+      return () => clearInterval(retry);
     }
     const t = setTimeout(() => setCount((n) => n - 1), 1000);
     return () => clearTimeout(t);
