@@ -113,13 +113,12 @@ function DotField({ following }: { following: number }) {
   const dots = React.useMemo(() => Array.from({ length: plan.total }, (_, i) => i), [plan.total]);
   return (
     <div>
+      <style>{`@keyframes rf-dot{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}`}</style>
       <div className="flex flex-wrap justify-center gap-[3px]" aria-hidden>
         {dots.map((i) => (
-          <motion.span
+          <span
             key={i}
-            initial={{ opacity: 0, scale: 0.4 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.25, delay: Math.min(1.6, i * 0.0016) }}
+            style={{ animation: `rf-dot 0.25s ease-out ${Math.min(1.6, i * 0.0016).toFixed(3)}s both` }}
             className={`block h-[6px] w-[6px] rounded-full ${
               i < plan.bright ? "bg-[#f2f1ec]" : "bg-accent/40"
             }`}
