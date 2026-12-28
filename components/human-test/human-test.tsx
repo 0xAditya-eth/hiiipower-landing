@@ -402,6 +402,15 @@ export function HumanTest({ sharedPct }: { sharedPct?: number }) {
                       {result.label.name}
                     </p>
                     <p className="mt-4 text-base text-white/75 sm:text-lg">{result.label.line}</p>
+                    {sharedPct !== undefined ? (
+                      <p className="mt-4 text-sm font-semibold text-white">
+                        {result.pct > sharedPct
+                          ? `You beat your friend by ${result.pct - sharedPct} points. Send it back.`
+                          : result.pct === sharedPct
+                            ? "Exactly as human as your friend. Suspicious."
+                            : `Your friend is ${sharedPct - result.pct} points more human than you. Rematch?`}
+                      </p>
+                    ) : null}
                   </div>
 
                   {result.tells.length ? (
