@@ -1,0 +1,42 @@
+import React from "react";
+
+/** CAPTCHA box for link previews (Satori: flex only). */
+export function CaptchaOg({ pct }: { pct?: number }) {
+  const checked = pct === undefined || pct >= 70;
+  return (
+    <div style={{ display: "flex", alignItems: "center", gap: 28 }}>
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: 22,
+          backgroundColor: "#f2f1ec",
+          borderRadius: 10,
+          padding: "18px 30px",
+        }}
+      >
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            width: 48,
+            height: 48,
+            borderRadius: 6,
+            backgroundColor: "#ffffff",
+            border: `3px solid ${checked ? "#1aa260" : "#ff3366"}`,
+            color: checked ? "#1aa260" : "#ff3366",
+            fontSize: 34,
+            fontWeight: 700,
+          }}
+        >
+          {checked ? "✓" : "✕"}
+        </div>
+        <div style={{ display: "flex", fontSize: 32, color: "#1b1b1b", fontWeight: 600 }}>I&apos;m not a robot</div>
+      </div>
+      {pct !== undefined ? (
+        <div style={{ display: "flex", fontSize: 64, fontWeight: 800, color: "#ff3366" }}>{`${pct}% human`}</div>
+      ) : null}
+    </div>
+  );
+}
