@@ -7,7 +7,7 @@ import { ExperienceShell } from "@/components/experience/experience-shell";
 import { cinemaEase } from "@/components/experience/motion";
 import { WrappedFacts } from "@/components/data-wrapped/wrapped-result-panel";
 import { WrappedMethod } from "@/components/data-wrapped/wrapped-method";
-import { WRAPPED_YEAR, fmtMoney, type WrappedResult } from "@/lib/data-wrapped";
+import { WRAPPED_YEAR, fmtMoney, fmtNum, type WrappedResult } from "@/lib/data-wrapped";
 
 /** What a friend sees when they open someone's Wrapped link. */
 export function SharedWrappedView({
@@ -34,8 +34,11 @@ export function SharedWrappedView({
             <p className="font-display text-center text-5xl font-semibold tracking-tight text-accent sm:text-6xl">
               {fmtMoney(result.total)}
             </p>
-            <p className="mb-8 text-center text-white/60">
+            <p className="text-center text-white/60">
               off @{handle} in {WRAPPED_YEAR}.
+            </p>
+            <p className="mb-8 text-center text-sm text-white/45">
+              That&apos;s {fmtNum(result.bigMacs)} {result.bigMacs === 1 ? "Big Mac" : "Big Macs"}.
             </p>
             <WrappedFacts result={result} />
             <p className="mt-6 text-center text-sm italic text-white/50">

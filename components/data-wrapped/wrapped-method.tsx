@@ -33,7 +33,8 @@ export function WrappedMethod() {
         <p>
           Ads seen is a rough count from typical ad load per hour, taken about
           25% lower because not every minute in an app is spent in the feed
-          where ads show. Your @ only
+          where ads show. Big Macs use the US price in The Economist&apos;s
+          Big Mac index (July 2026). Your @ only
           labels your card. We can&apos;t see your account, and nothing you
           enter is stored.
         </p>

@@ -16,7 +16,7 @@ export default async function Image({
     ? `What big tech made off @${shared.handle} in ${WRAPPED_YEAR}`
     : `Your ${WRAPPED_YEAR} Data Wrapped`;
   const hook = shared
-    ? `About ${fmtNum(shared.result.adsYear)} ads seen this year. See yours at hiiipower.app/your-worth`
+    ? `That's ${fmtNum(shared.result.bigMacs)} Big Macs. See yours at hiiipower.app/your-worth`
     : "What big tech made off you this year.";
   return renderOgCard({
     title,

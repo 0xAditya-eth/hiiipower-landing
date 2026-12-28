@@ -7,6 +7,8 @@ import { AnimatePresence, motion } from "framer-motion";
 import { cinemaEase } from "@/components/experience/motion";
 import { ShareButtons } from "@/components/data-wrapped/share-buttons";
 import { WrappedFacts } from "@/components/data-wrapped/wrapped-result-panel";
+import { shareSlideCard } from "@/components/data-wrapped/share";
+import { BIG_MAC_SRC, bigMacWord } from "@/lib/wrapped-card";
 import {
   WRAPPED_YEAR,
   fmtMoney,
@@ -83,6 +85,25 @@ export function WrappedStory({
           </Big>
           <p className="text-xl text-white/80">off your data.</p>
           <p className="mt-10 text-sm text-white/45">You got a feed.</p>
+        </>
+      ),
+    },
+    {
+      key: "bigmac",
+      body: (
+        <>
+          <Kicker>In Big Macs</Kicker>
+          <p className="mt-8 text-xl text-white/80">
+            {fmtMoney(r.total)} off your data. That&apos;s
+          </p>
+          <Big>
+            <CountUp to={r.bigMacs} />
+          </Big>
+          <p className="font-display text-3xl font-semibold text-white">
+            {bigMacWord(r.bigMacs)}.
+          </p>
+          <p className="mt-6 text-lg text-white/75">Big tech ate well. You got the ads.</p>
+          <p className="mx-auto mt-8 max-w-xs text-[11px] text-white/35">{BIG_MAC_SRC}</p>
         </>
       ),
     },
@@ -175,7 +196,10 @@ export function WrappedStory({
           <p className="font-display text-5xl font-semibold tracking-tight text-accent">
             {fmtMoney(r.total)}
           </p>
-          <p className="mb-4 text-white/60">off you in {WRAPPED_YEAR}.</p>
+          <p className="text-white/60">off you in {WRAPPED_YEAR}.</p>
+          <p className="mb-4 text-sm text-white/45">
+            That&apos;s {fmtNum(r.bigMacs)} {bigMacWord(r.bigMacs)}.
+          </p>
           <div className="text-left">
             <WrappedFacts result={r} />
           </div>
@@ -200,11 +224,32 @@ export function WrappedStory({
   const next = React.useCallback(() => setI((v) => Math.min(last, v + 1)), [last]);
   const prev = React.useCallback(() => setI((v) => Math.max(0, v - 1)), []);
 
+  // Sharing a slide pauses the auto-advance until the next tap.
+  const [paused, setPaused] = React.useState(false);
+  const [sharing, setSharing] = React.useState(false);
+  const [shareNote, setShareNote] = React.useState<string | null>(null);
   React.useEffect(() => {
-    if (current.final) return;
+    setPaused(false);
+    setShareNote(null);
+  }, [i]);
+
+  React.useEffect(() => {
+    if (current.final || paused) return;
     const t = setTimeout(next, SLIDE_MS);
     return () => clearTimeout(t);
-  }, [i, current.final, next]);
+  }, [i, current.final, paused, next]);
+
+  const onShareSlide = async (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setPaused(true);
+    setSharing(true);
+    try {
+      const outcome = await shareSlideCard(handle, r, path, current.key);
+      if (outcome === "downloaded") setShareNote("Card saved. Add it to your story.");
+    } finally {
+      setSharing(false);
+    }
+  };
 
   React.useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -298,9 +343,25 @@ export function WrappedStory({
           </AnimatePresence>
         </div>
 
-        <p className="pb-4 text-center text-[11px] text-white/30">
-          {current.final ? "Estimates. See how we got them below." : "Tap to continue"}
-        </p>
+        {current.final ? (
+          <p className="pb-4 text-center text-[11px] text-white/30">
+            Estimates. See how we got them below.
+          </p>
+        ) : (
+          <div className="flex flex-col items-center gap-2 pb-4">
+            <button
+              type="button"
+              onClick={onShareSlide}
+              disabled={sharing}
+              className="rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs font-medium text-white transition hover:bg-white/15 disabled:opacity-60"
+            >
+              {sharing ? "Making your card..." : "Share this slide"}
+            </button>
+            <p className="text-[11px] text-white/30" aria-live="polite">
+              {shareNote ?? (paused ? "Paused. Tap to continue" : "Tap to continue")}
+            </p>
+          </div>
+        )}
       </div>
     </motion.div>,
     document.body,

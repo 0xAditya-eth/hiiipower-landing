@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   if (!shared) return {};
   const { handle, result } = shared;
   const title = `Big tech made ${fmtMoney(result.total)} off @${handle} in ${WRAPPED_YEAR}`;
-  const description = `About ${fmtNum(result.adsYear)} ads seen this year. ${result.topApp.name} made the most. See yours in about 20 seconds.`;
+  const description = `That's ${fmtNum(result.bigMacs)} Big Macs, and about ${fmtNum(result.adsYear)} ads. See yours in about 20 seconds.`;
   const url = sharePath(handle, shared.input);
   return {
     title: { absolute: title },

@@ -134,6 +134,8 @@ export type WrappedResult = {
   adsYear: number;
   adsPerDay: number;
   persona: Persona;
+  /** This year's total in Big Macs at the US price in the Big Mac index. */
+  bigMacs: number;
 };
 
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
@@ -157,6 +159,9 @@ export function yearlyValue(code: RegionCode, hoursPerDay: number): number {
  * count is taken about 25% lower than those rates.
  */
 export const ADS_EASE = 0.75;
+
+/** US Big Mac price in The Economist's Big Mac index, July 2026. */
+export const BIG_MAC_USD = 6.22;
 
 /**
  * Each earlier year counts a little less than the one after it, because the
@@ -281,6 +286,7 @@ export function computeWrapped(input: WrappedInput): WrappedResult | null {
     adsYear: Math.round(adsPerDay * DAYS_IN_YEAR / 100) * 100,
     adsPerDay,
     persona: personaFor(hoursPerDay, byHours[0].id),
+    bigMacs: Math.max(1, Math.round(total / BIG_MAC_USD)),
   };
 }
 
@@ -331,6 +337,10 @@ export const fmtNum = (n: number) => n.toLocaleString("en-US");
 
 /** Shown under "How we got these numbers". */
 export const WRAPPED_SOURCES: Array<{ label: string; href: string }> = [
+  {
+    label: "The Economist's Big Mac index, July 2026: $6.22 for a Big Mac in the US (via econlife)",
+    href: "https://econlife.com/2026/07/big-mac-index-3/",
+  },
   {
     label: "Web3 Foundation, The Hidden Price of Free (May 2026): yearly value of one person's data by region",
     href: "https://web3.foundation/hidden-price-of-free/web3-foundation-hidden-price-of-free-press-release.pdf",

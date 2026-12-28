@@ -2,10 +2,10 @@
 
 import { SITE_URL } from "@/lib/seo";
 import { fmtMoney, fmtNum, WRAPPED_YEAR, type WrappedResult } from "@/lib/data-wrapped";
-import { drawWrappedCard } from "@/lib/wrapped-card";
+import { bigMacWord, drawStoryCard, drawWrappedCard, slideSpec } from "@/lib/wrapped-card";
 
 export function shareText(r: WrappedResult): string {
-  return `I saw about ${fmtNum(r.adsYear)} ads in ${WRAPPED_YEAR}, and big tech made ${fmtMoney(r.total)} off my data. ${r.topApp.name} took the most.\n\nSee yours:`;
+  return `Big tech made ${fmtMoney(r.total)} off my data in ${WRAPPED_YEAR}. That's ${fmtNum(r.bigMacs)} ${bigMacWord(r.bigMacs)}. I got about ${fmtNum(r.adsYear)} ads.\n\nSee yours:`;
 }
 
 export function shareUrl(path: string): string {
@@ -87,6 +87,32 @@ export async function shareStoryCard(
 ): Promise<"shared" | "downloaded" | "cancelled"> {
   const blob = await drawWrappedCard(handle, r);
   const name = `data-wrapped-${WRAPPED_YEAR}.png`;
+  const file = new File([blob], name, { type: "image/png" });
+  if (navigator.canShare?.({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file], text: `${shareText(r)} ${shareUrl(path)}` });
+      return "shared";
+    } catch (err) {
+      if ((err as Error)?.name === "AbortError") return "cancelled";
+    }
+  }
+  download(blob, name);
+  return "downloaded";
+}
+
+/**
+ * Shares the card for one story slide (phones: share sheet; desktop: download).
+ * Falls back to the main card for a slide that has no card of its own.
+ */
+export async function shareSlideCard(
+  handle: string,
+  r: WrappedResult,
+  path: string,
+  key: string
+): Promise<"shared" | "downloaded" | "cancelled"> {
+  const spec = slideSpec(key, r);
+  const blob = spec ? await drawStoryCard(handle, spec) : await drawWrappedCard(handle, r);
+  const name = `data-wrapped-${WRAPPED_YEAR}-${key}.png`;
   const file = new File([blob], name, { type: "image/png" });
   if (navigator.canShare?.({ files: [file] })) {
     try {

@@ -2,6 +2,7 @@
 
 import { STORY, fillCinemaBackground } from "@/lib/story-canvas";
 import {
+  BIG_MAC_USD,
   WRAPPED_YEAR,
   fmtMoney,
   fmtNum,
@@ -70,15 +71,49 @@ function setSpacing(ctx: CanvasRenderingContext2D, px: number) {
   (ctx as CanvasRenderingContext2D & { letterSpacing?: string }).letterSpacing = `${px}px`;
 }
 
+/** Split text into lines that fit maxWidth with the current font. */
+function wrap(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string[] {
+  const words = text.split(" ").filter(Boolean);
+  const lines: string[] = [];
+  let line = "";
+  for (const w of words) {
+    const next = line ? `${line} ${w}` : w;
+    if (line && ctx.measureText(next).width > maxWidth) {
+      lines.push(line);
+      line = w;
+    } else {
+      line = next;
+    }
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
+/** What one story card says. Written in the first person, as the sharer. */
+export type CardSpec = {
+  /** Small text above the big figure. */
+  lead: string;
+  /** The big pink figure or name. */
+  big: string;
+  /** Large white text under it. */
+  line?: string;
+  /** Lighter sentence under that. */
+  sub?: string;
+  /** Source line, small. */
+  src?: string;
+  /** Up to two stat tiles above the footer. */
+  tiles?: Array<{ label: string; value: string }>;
+};
+
+const L = 90;
+const R = STORY.width - 90;
+const INNER = R - L;
+
 /**
  * 1080x1920 story card. Everything sits between y 250 and 1700 so Instagram's
- * top bar and reply box don't cover it. Left-aligned poster: handle, the
- * year's total, four stat tiles, the persona as a sticker, then the footer.
+ * top bar and reply box don't cover it.
  */
-export async function drawWrappedCard(
-  handle: string,
-  r: WrappedResult
-): Promise<Blob> {
+export async function drawStoryCard(handle: string, spec: CardSpec): Promise<Blob> {
   if (typeof document !== "undefined" && document.fonts?.ready) {
     await document.fonts.ready;
   }
@@ -88,19 +123,14 @@ export async function drawWrappedCard(
   const ctx = canvas.getContext("2d", { alpha: false })!;
   const W = STORY.width;
   const H = STORY.height;
-  const L = 90;
-  const R = W - 90;
-  const inner = R - L;
 
   fillCinemaBackground(ctx);
-  // A stronger glow behind the number so the card reads as one bold colour.
   const glow = ctx.createRadialGradient(W * 0.85, H * 0.3, 0, W * 0.85, H * 0.3, W * 0.9);
   glow.addColorStop(0, "rgba(255, 51, 102, 0.38)");
   glow.addColorStop(0.5, "rgba(255, 51, 102, 0.1)");
   glow.addColorStop(1, "rgba(255, 51, 102, 0)");
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, W, H);
-
   ctx.textBaseline = "alphabetic";
 
   // Header: logo + name, year label on the right.
@@ -121,79 +151,94 @@ export async function drawWrappedCard(
   ctx.font = font(600, 26, "body");
   ctx.fillText(`${WRAPPED_YEAR} DATA WRAPPED`, R, 298);
   setSpacing(ctx, 0);
-
-  // Headline.
   ctx.textAlign = "left";
+
   ctx.fillStyle = STORY.fg;
-  fitFont(ctx, `@${handle}`, 700, 58, 34, inner, "display");
-  ctx.fillText(`@${handle}`, L, 440);
+  fitFont(ctx, `@${handle}`, 700, 56, 34, INNER, "display");
+  ctx.fillText(`@${handle}`, L, 420);
 
+  // Lead.
+  let y = 520;
   ctx.fillStyle = "rgba(242, 241, 236, 0.75)";
-  ctx.font = font(500, 48, "body");
-  ctx.fillText("Big tech made", L, 530);
+  ctx.font = font(500, 50, "body");
+  for (const ln of wrap(ctx, spec.lead, INNER)) {
+    ctx.fillText(ln, L, y);
+    y += 64;
+  }
 
+  // Big figure: the largest size where it fits, on one line when big, two when small.
+  let size = 300;
+  let bigLines: string[] = [];
+  for (; size >= 80; size -= 6) {
+    ctx.font = font(800, size, "display");
+    bigLines = wrap(ctx, spec.big, INNER);
+    const fits = bigLines.every((l) => ctx.measureText(l).width <= INNER);
+    if (fits && bigLines.length <= (size > 160 ? 1 : 2)) break;
+  }
   ctx.fillStyle = STORY.accent;
-  fitFont(ctx, fmtMoney(r.total), 800, 330, 140, inner, "display");
-  ctx.fillText(fmtMoney(r.total), L - 6, 800);
+  y += 20;
+  for (const ln of bigLines) {
+    y += size * 0.78;
+    ctx.fillText(ln, L - 4, y);
+    y += size * 0.12;
+  }
 
-  ctx.fillStyle = "rgba(242, 241, 236, 0.75)";
-  ctx.font = font(500, 48, "body");
-  ctx.fillText(`off my data in ${WRAPPED_YEAR}.`, L, 885);
+  if (spec.line) {
+    ctx.fillStyle = STORY.fg;
+    ctx.font = font(800, 76, "display");
+    y += 30;
+    for (const ln of wrap(ctx, spec.line, INNER)) {
+      y += 70;
+      ctx.fillText(ln, L, y);
+      y += 14;
+    }
+  }
+  if (spec.sub) {
+    ctx.fillStyle = "rgba(242, 241, 236, 0.75)";
+    ctx.font = font(500, 44, "body");
+    y += 30;
+    for (const ln of wrap(ctx, spec.sub, INNER)) {
+      y += 50;
+      ctx.fillText(ln, L, y);
+      y += 8;
+    }
+  }
+  if (spec.src) {
+    ctx.fillStyle = STORY.muted;
+    ctx.font = font(500, 26, "body");
+    y += 14;
+    for (const ln of wrap(ctx, spec.src, INNER)) {
+      y += 34;
+      ctx.fillText(ln, L, y);
+    }
+  }
 
-  // Four stat tiles.
-  const tiles: Array<{ label: string; value: string; accent?: boolean }> = [
-    { label: "ADS SEEN", value: fmtNum(r.adsYear), accent: true },
-    { label: "HOURS SCROLLED", value: fmtNum(r.hoursYear) },
-    { label: "TOP APP", value: r.topApp.name },
-    { label: `SINCE ${r.sinceYear}`, value: fmtMoney(r.lifetime) },
-  ];
-  const gap = 22;
-  const tw = (inner - gap) / 2;
-  const th = 200;
-  const top = 960;
-  tiles.forEach((t, idx) => {
-    const x = L + (idx % 2) * (tw + gap);
-    const y = top + Math.floor(idx / 2) * (th + gap);
-    roundRect(ctx, x, y, tw, th, 36);
-    ctx.fillStyle = t.accent ? STORY.accent : "rgba(255, 255, 255, 0.07)";
-    ctx.fill();
-    if (!t.accent) {
+  // Stat tiles.
+  const tiles = (spec.tiles ?? []).slice(0, 2);
+  if (tiles.length) {
+    const gap = 20;
+    const tw = tiles.length === 1 ? INNER : (INNER - gap) / 2;
+    const top = 1340;
+    tiles.forEach((t, idx) => {
+      const x = L + idx * (tw + gap);
+      roundRect(ctx, x, top, tw, 170, 32);
+      ctx.fillStyle = "rgba(255, 255, 255, 0.07)";
+      ctx.fill();
       ctx.strokeStyle = "rgba(255, 255, 255, 0.1)";
       ctx.lineWidth = 2;
       ctx.stroke();
-    }
-    ctx.textAlign = "left";
-    ctx.fillStyle = t.accent ? "rgba(6, 6, 6, 0.7)" : STORY.muted;
-    setSpacing(ctx, 3);
-    ctx.font = font(600, 24, "body");
-    ctx.fillText(t.label, x + 36, y + 66);
-    setSpacing(ctx, 0);
-    ctx.fillStyle = t.accent ? STORY.bg : STORY.fg;
-    fitFont(ctx, t.value, 800, 76, 40, tw - 72, "display");
-    ctx.fillText(t.value, x + 36, y + 160);
-  });
-
-  // Persona as a tilted sticker.
-  const persona = `I'm ${r.persona.name}`;
-  ctx.save();
-  ctx.font = font(800, 50, "display");
-  fitFont(ctx, persona, 800, 50, 32, inner - 80, "display");
-  const pw = ctx.measureText(persona).width + 80;
-  const py = 1475;
-  ctx.translate(L + pw / 2, py);
-  ctx.rotate(-0.035);
-  roundRect(ctx, -pw / 2, -55, pw, 110, 55);
-  ctx.fillStyle = STORY.fg;
-  ctx.fill();
-  ctx.fillStyle = STORY.bg;
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillText(persona, 0, 4);
-  ctx.restore();
-  ctx.textBaseline = "alphabetic";
+      ctx.fillStyle = STORY.muted;
+      setSpacing(ctx, 3);
+      ctx.font = font(600, 22, "body");
+      ctx.fillText(t.label.toUpperCase(), x + 30, top + 56);
+      setSpacing(ctx, 0);
+      ctx.fillStyle = STORY.fg;
+      fitFont(ctx, t.value, 800, 56, 32, tw - 60, "display");
+      ctx.fillText(t.value, x + 30, top + 132);
+    });
+  }
 
   // Footer.
-  ctx.textAlign = "left";
   ctx.fillStyle = STORY.fg;
   ctx.font = font(800, 52, "display");
   ctx.fillText("Own your data.", L, 1625);
@@ -204,4 +249,77 @@ export async function drawWrappedCard(
   return new Promise((resolve, reject) =>
     canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("toBlob failed"))), "image/png")
   );
+}
+
+export const bigMacWord = (n: number) => (n === 1 ? "Big Mac" : "Big Macs");
+
+export const BIG_MAC_SRC = `At $${BIG_MAC_USD.toFixed(2)} a Big Mac, the US price in The Economist's Big Mac index (July 2026).`;
+
+/** The main card: this year's total in Big Macs. */
+export function bigMacSpec(r: WrappedResult): CardSpec {
+  return {
+    lead: `Big tech made ${fmtMoney(r.total)} off my data this year. That's`,
+    big: fmtNum(r.bigMacs),
+    line: `${bigMacWord(r.bigMacs)}.`,
+    sub: "Big tech ate well. I got the ads.",
+    src: BIG_MAC_SRC,
+    tiles: [
+      { label: "Ads seen", value: fmtNum(r.adsYear) },
+      { label: `Since ${r.sinceYear}`, value: fmtMoney(r.lifetime) },
+    ],
+  };
+}
+
+/** One card per story slide, so any slide can be shared on its own. */
+export function slideSpec(key: string, r: WrappedResult): CardSpec | null {
+  switch (key) {
+    case "reveal":
+      return {
+        lead: "This year, big tech made",
+        big: fmtMoney(r.total),
+        line: "off my data.",
+        sub: "I got a feed.",
+      };
+    case "bigmac":
+      return bigMacSpec(r);
+    case "lifetime":
+      return {
+        lead: `Since ${r.sinceYear}, big tech has made`,
+        big: fmtMoney(r.lifetime),
+        line: "off me.",
+        sub: "I never saw a cent of it.",
+      };
+    case "top":
+      return {
+        lead: `${r.topApp.name} made the most off me this year.`,
+        big: fmtMoney(r.topApp.value),
+        line: `That's ${r.topApp.share}% of my total.`,
+      };
+    case "hours":
+      return {
+        lead: "I scrolled for",
+        big: fmtNum(r.hoursYear),
+        line: "hours this year.",
+        sub: `That's ${fmtNum(r.daysYear)} full days.`,
+      };
+    case "ads":
+      return {
+        lead: "This year I saw about",
+        big: fmtNum(r.adsYear),
+        line: "ads.",
+        sub: `Around ${fmtNum(r.adsPerDay)} a day, most picked using my data.`,
+      };
+    case "type":
+      return {
+        lead: "My type this year:",
+        big: r.persona.name,
+        sub: r.persona.line,
+      };
+    default:
+      return null;
+  }
+}
+
+export function drawWrappedCard(handle: string, r: WrappedResult): Promise<Blob> {
+  return drawStoryCard(handle, bigMacSpec(r));
 }
