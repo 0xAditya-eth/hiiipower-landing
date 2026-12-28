@@ -53,7 +53,7 @@ export function SharedWrappedView({
             className="text-center"
           >
             <Link
-              href="/your-worth"
+              href="/wrapped"
               className="inline-flex w-full items-center justify-center rounded-full bg-accent px-7 py-3.5 text-base font-medium text-accent-ink transition hover:brightness-110"
             >
               Check yours

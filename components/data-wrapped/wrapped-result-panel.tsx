@@ -89,7 +89,7 @@ export function WrappedResultPanel({
             HiiiPower is a social app for verified humans. No ads, no
             algorithm, and your data stays yours. Live on iPhone and Android.
           </p>
-          <ResultsWaitlistActions utmContent="your-worth" />
+          <ResultsWaitlistActions utmContent="wrapped" />
         </div>
       </motion.div>
     </div>

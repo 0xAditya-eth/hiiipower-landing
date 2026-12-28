@@ -9,9 +9,9 @@ import {
 
 export const metadata: Metadata = pageMetadata({
   path: "/your-worth",
-  title: "Your 2026 Data Wrapped: What Big Tech Made Off You",
+  title: "What Is My Data Worth? Free Personal Data Calculator",
   description:
-    "Pick your apps and hours a day. See what Instagram, YouTube, TikTok and others made off you in 2026, the ads you saw, and a card to share.",
+    "Estimate how much tech platforms earn from your personal data, by country, years online and usage. Free calculator based on the PDAV framework.",
 });
 
 const jsonLd = {
@@ -19,7 +19,7 @@ const jsonLd = {
   "@graph": [
     {
       "@type": "WebApplication",
-      name: "Your 2026 Data Wrapped",
+      name: "Personal Data Worth Calculator",
       applicationCategory: "UtilitiesApplication",
       browserRequirements: "Requires JavaScript",
       url: `${SITE_URL}/your-worth`,

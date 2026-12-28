@@ -7,7 +7,7 @@ import { SharedWrappedView } from "@/components/data-wrapped/shared-wrapped-view
 /**
  * Shared results: /wrapped/<handle>/<code>. The code carries the answers
  * (region, apps, hours a day), so nothing is stored. These pages are not
- * indexed; /your-worth is the page for search.
+ * indexed; /wrapped is the page for search.
  */
 type Params = { params: Promise<{ handle: string; code: string }> };
 
@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     title: { absolute: title },
     description,
     robots: { index: false, follow: true },
-    alternates: { canonical: "/your-worth" },
+    alternates: { canonical: "/wrapped" },
     openGraph: { title, description, url, siteName: "HiiiPower", type: "website", locale: "en_US" },
     twitter: { card: "summary_large_image", title, description, creator: "@hiiipower_zk" },
   };

@@ -1,5 +1,5 @@
 /**
- * "Your 2026 Data Wrapped": the estimate behind /your-worth and the shared
+ * "Your 2026 Data Wrapped": the estimate behind /wrapped and the shared
  * result pages at /wrapped/<handle>/<code>.
  *
  * Nothing is stored. A result is fully described by its inputs (region, years

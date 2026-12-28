@@ -1,13 +1,13 @@
 import { ACCENT, ogContentType, ogSize, renderOgCard } from "@/lib/og-card";
 
-export const alt = "Your 2026 Data Wrapped. What big tech made off you this year.";
+export const alt = "Find your data's worth. — What Big Tech made off your data.";
 export const size = ogSize;
 export const contentType = ogContentType;
 
 export default async function Image() {
   return renderOgCard({
-    title: "Your 2026 Data Wrapped",
-    hook: "What big tech made off you this year. Find out in 20 seconds.",
+    title: "Find your data's worth.",
+    hook: "What Big Tech made off your data.",
     children: (
       <div
         style={{

@@ -244,7 +244,7 @@ export async function drawStoryCard(handle: string, spec: CardSpec): Promise<Blo
   ctx.fillText("Own your data.", L, 1625);
   ctx.fillStyle = STORY.muted;
   ctx.font = font(500, 30, "body");
-  ctx.fillText("See yours at hiiipower.app/your-worth", L, 1680);
+  ctx.fillText("See yours at hiiipower.app/wrapped", L, 1680);
 
   return new Promise((resolve, reject) =>
     canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("toBlob failed"))), "image/png")
