@@ -16,6 +16,7 @@ import {
   MAX_PINGS,
   MIN_PICKUPS,
   MIN_PINGS,
+  STUDY_NOTIFICATIONS_PER_DAY,
   computeFocus,
   dayMinutes,
   dayWord,
@@ -27,7 +28,7 @@ import {
 
 function shareText(r: FocusResult): string {
   const days = Math.round(r.focusDays);
-  return `My phone pinged me ${fmtInt(r.pingsYear)} times this year. Getting back on track after each one cost me up to ${fmtInt(days)} ${dayWord(days)} of focus. I'm a ${r.type.name}.\n\nWork out yours:`;
+  return `My phone pulled me off what I was doing ${fmtInt(r.pingsYear)} times this year. Getting back on track after each one cost me up to ${fmtInt(days)} ${dayWord(days)} of focus. I'm a ${r.type.name}.\n\nWork out yours:`;
 }
 
 function download(blob: Blob, name: string) {
@@ -224,12 +225,12 @@ export function FocusThief({ sharedDays }: { sharedDays?: number }) {
         <section className="px-5 pb-10 sm:px-8 lg:px-12">
           <div className="mx-auto max-w-2xl space-y-7 border border-white/10 bg-white/[0.02] px-5 py-6 sm:px-8 sm:py-8">
             <Slider
-              label="Notifications a day"
+              label="Notifications a day that pull you off what you're doing"
               value={pings}
               min={MIN_PINGS}
               max={MAX_PINGS}
               onChange={setPings}
-              hint="Starts at 46, the average for a US smartphone user. Your phone's notification history or Digital Wellbeing has your real number."
+              hint={`Count only the ones you stop for: you read it, reply or open the app. It starts at ${DEFAULT_PINGS} as a placeholder, so move it to your own number. For scale, a 2014 study that logged 15 Android phones for a week found ${STUDY_NOTIFICATIONS_PER_DAY} notifications a day arriving in total.`}
             />
             <Slider
               label="Times you pick up your phone a day"
@@ -257,7 +258,7 @@ export function FocusThief({ sharedDays }: { sharedDays?: number }) {
             >
               <div className="text-center">
                 <p className="text-sm text-white/50 sm:text-base">
-                  Your phone interrupted you about{" "}
+                  Your phone pulled you off what you were doing about{" "}
                   <span className="text-white">{fmtInt(r.pingsYear)} times</span> this year.
                   Getting back on track after each one cost you up to
                 </p>
@@ -342,14 +343,16 @@ export function FocusThief({ sharedDays }: { sharedDays?: number }) {
             </summary>
             <div className="mt-4 space-y-3 text-sm leading-relaxed text-white/55">
               <p>
-                Each notification counts as one interruption, and each one
-                costs up to 23 minutes 15 seconds, the average time Gloria
+                The first slider is your own count of notifications that
+                actually pull you off a task. Each one costs up to 23 minutes
+                15 seconds, the average time Gloria
                 Mark&apos;s research found it takes to get back to an
                 interrupted task at work. Interruptions that overlap only count
                 once, so the total never goes past your waking hours (16 a
-                day, assuming 8 hours of sleep). It&apos;s an upper bound: not
-                every ping pulls you off a task, and Mark studied office
-                workers, not phones. Days are 24-hour days. Nothing you enter
+                day, assuming 8 hours of sleep). It&apos;s an upper bound: Mark
+                studied office workers, not phones, and some pulls cost less
+                than 23 minutes. The {DEFAULT_PINGS} the slider starts on is a
+                placeholder, not a statistic. Days are 24-hour days. Nothing you enter
                 leaves your browser.
               </p>
               <ul className="space-y-1.5">

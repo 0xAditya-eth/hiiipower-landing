@@ -51,7 +51,7 @@ export async function drawFocusCard(r: FocusResult): Promise<Blob> {
   ctx.fillStyle = STORY.muted;
   ctx.font = storyFont("500", 32, "body");
   ctx.fillText(
-    r.pings > 0 ? `A ping every ${fmtGap(r.pingGap)}. Getting back takes 23 minutes.` : "Zero pings. Total focus.",
+    r.pings > 0 ? `Pulled off task every ${fmtGap(r.pingGap)}. Getting back takes 23 minutes.` : "Zero pings. Total focus.",
     W / 2,
     650
   );
@@ -85,7 +85,7 @@ export async function drawFocusCard(r: FocusResult): Promise<Blob> {
 
   ctx.fillStyle = STORY.fg;
   ctx.font = storyFont("600", 34, "body");
-  ctx.fillText(`${fmtInt(r.pingsYear)} pings this year.`, W / 2, bottom + 370);
+  ctx.fillText(`Pulled off task ${fmtInt(r.pingsYear)} times this year.`, W / 2, bottom + 370);
 
   ctx.fillStyle = STORY.fg;
   ctx.font = storyFont("800", 44);

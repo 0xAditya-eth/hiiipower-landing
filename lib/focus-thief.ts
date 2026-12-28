@@ -4,12 +4,21 @@
  */
 
 /**
- * Average push notifications a US smartphone user receives a day: 46.
- * Business of Apps, Push Notifications Statistics (citing CleverTap).
+ * The slider counts the notifications that actually pull you off what you're
+ * doing, which only the user can know. It starts at 8, a stated starting
+ * point and not a statistic, so the page asks people to move it.
  */
-export const DEFAULT_PINGS = 46;
+export const DEFAULT_PINGS = 8;
 export const MIN_PINGS = 0;
-export const MAX_PINGS = 200;
+export const MAX_PINGS = 60;
+
+/**
+ * Context only, never used in the maths: participants received 63.5
+ * notifications a day on average. Pielot, Church & de Oliveira, "An in-situ
+ * study of mobile phone notifications", MobileHCI 2014 (15 Android users, one
+ * week of logging).
+ */
+export const STUDY_NOTIFICATIONS_PER_DAY = 63.5;
 
 /**
  * Times the average American checks their phone a day in 2024: 205.
@@ -40,13 +49,13 @@ export const MAX_SHARE_DAYS = Math.floor((WAKING_MINUTES * DAYS_PER_YEAR) / 1440
 export type FocusType = { name: string; line: string };
 
 export function focusType(pings: number): FocusType {
-  if (pings <= 5)
+  if (pings <= 2)
     return { name: "Monk Mode", line: "Your phone is a very expensive paperweight. Respect." };
-  if (pings <= 15)
+  if (pings <= 6)
     return { name: "Do Not Disturb Diplomat", line: "A few apps still get through. You let them in on purpose." };
-  if (pings <= 30)
+  if (pings <= 15)
     return { name: "Group Chat Hostage", line: "Someone sent a meme. Then eleven people reacted to it." };
-  if (pings <= 80)
+  if (pings <= 30)
     return { name: "Notification Piñata", line: "Every app gets a swing at you, and they all hit." };
   return { name: "Human Lock Screen", line: "At this point the phone is using you." };
 }
@@ -149,8 +158,8 @@ export const FOCUS_SOURCES: Array<{ label: string; href: string }> = [
   },
   {
     label:
-      "46 push notifications a day for the average US smartphone user: Business of Apps, Push Notifications Statistics (citing CleverTap)",
-    href: "https://www.businessofapps.com/marketplace/push-notifications/research/push-notifications-statistics/",
+      "63.5 notifications a day on average across 15 Android users logged for a week: Pielot, Church & de Oliveira, \"An in-situ study of mobile phone notifications\", MobileHCI 2014",
+    href: "https://dl.acm.org/doi/10.1145/2628363.2628364",
   },
   {
     label:
