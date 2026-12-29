@@ -367,13 +367,6 @@ export const HOURS_SWAPS: HoursSwap[] = [
     note: "Each one needs 250 flight hours under FAA rules.",
   },
   {
-    id: "yoga-teacher",
-    hours: 200,
-    one: "yoga teacher training I could have done",
-    many: "yoga teacher trainings I could have done",
-    note: "Yoga Alliance's RYT 200 asks for a 200-hour training.",
-  },
-  {
     id: "moon",
     hours: 76,
     one: "trip to the Moon",
@@ -450,10 +443,6 @@ export const WRAPPED_SOURCES: Array<{ label: string; href: string }> = [
   {
     label: "FAA: at least 40 flight hours for a private pilot certificate",
     href: "https://www.faa.gov/faq/what-are-hourly-requirements-becoming-pilot",
-  },
-  {
-    label: "Yoga Alliance: RYT 200 needs a 200-hour training",
-    href: "https://yogaalliance.org/Standards-for-RYT-Credentials",
   },
   {
     label: "NASA: Apollo 11 reached lunar orbit 75 hours 49 minutes after launch",
