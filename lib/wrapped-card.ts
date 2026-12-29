@@ -414,39 +414,40 @@ function dayGrid(r: WrappedResult) {
   };
 }
 
-/** One small "Ad" tile for each ad in an average day. */
-function adWall(r: WrappedResult) {
+/** A messy pile of ad cards, the top one pink. */
+function adPile(r: WrappedResult) {
   return (ctx: CanvasRenderingContext2D, top: number) => {
-    const count = Math.max(1, r.adsPerDay);
-    const avail = ART_BOTTOM - top - 50;
-    if (avail < 60) return;
-    let cell = 120;
-    let cols = 1;
-    for (; cell > 10; cell -= 2) {
-      cols = Math.floor(INNER / cell);
-      if (Math.ceil(count / cols) * cell * 0.62 <= avail) break;
-    }
-    const w = cell * 0.86;
-    const h = cell * 0.5;
-    const rowH = cell * 0.62;
-    for (let i = 0; i < count; i++) {
-      const x = L + (i % cols) * cell;
-      const y = top + Math.floor(i / cols) * rowH;
-      roundRect(ctx, x, y, w, h, Math.min(8, h * 0.2));
-      ctx.fillStyle = i % 7 === 0 ? STORY.accent : "rgba(242, 241, 236, 0.16)";
+    const cx = L + INNER / 2;
+    const cy = top + (ART_BOTTOM - top) / 2 - 10;
+    const w = 620;
+    const h = 180;
+    const angles = [-0.22, 0.16, -0.1, 0.24, -0.3, 0.08, -0.16, 0.12, 0.02];
+    angles.forEach((a, i) => {
+      const last = i === angles.length - 1;
+      ctx.save();
+      ctx.translate(cx + (i % 3 - 1) * 26, cy + (i % 2 ? 14 : -14));
+      ctx.rotate(a);
+      roundRect(ctx, -w / 2, -h / 2, w, h, 22);
+      ctx.fillStyle = last ? STORY.accent : `rgba(${i % 2 ? "60, 58, 56" : "44, 42, 40"}, 1)`;
       ctx.fill();
-      if (h >= 16) {
-        ctx.fillStyle = i % 7 === 0 ? "#060606" : "rgba(242, 241, 236, 0.6)";
-        ctx.font = font(700, Math.round(h * 0.5), "body");
-        ctx.textAlign = "center";
-        ctx.fillText("Ad", x + w / 2, y + h * 0.68);
-        ctx.textAlign = "left";
-      }
-    }
-    const used = Math.ceil(count / cols) * rowH;
+      ctx.strokeStyle = "rgba(6, 6, 6, 0.6)";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      ctx.fillStyle = last ? "#060606" : "rgba(242, 241, 236, 0.55)";
+      ctx.font = font(700, last ? 40 : 30, last ? "display" : "body");
+      ctx.fillText("Sponsored", -w / 2 + 34, -h / 2 + 62);
+      ctx.fillStyle = last ? "rgba(6, 6, 6, 0.75)" : "rgba(242, 241, 236, 0.3)";
+      roundRect(ctx, -w / 2 + 34, -h / 2 + 92, w * 0.6, 18, 9);
+      ctx.fill();
+      roundRect(ctx, -w / 2 + 34, -h / 2 + 124, w * 0.4, 18, 9);
+      ctx.fill();
+      ctx.restore();
+    });
     ctx.fillStyle = STORY.muted;
-    ctx.font = font(500, 28, "body");
-    ctx.fillText("One day of ads.", L, top + used + 30);
+    ctx.font = font(500, 30, "body");
+    ctx.textAlign = "center";
+    ctx.fillText(`Today's pile: about ${fmtNum(r.adsPerDay)}.`, cx, ART_BOTTOM - 4);
+    ctx.textAlign = "left";
   };
 }
 
@@ -582,7 +583,7 @@ export function slideSpec(key: string, r: WrappedResult): CardSpec | null {
         big: fmtNum(r.adsYear),
         line: "ads.",
         sub: `Around ${fmtNum(r.adsPerDay)} a day, most picked using my data.`,
-        extra: adWall(r),
+        extra: adPile(r),
       };
     case "type":
       return {
