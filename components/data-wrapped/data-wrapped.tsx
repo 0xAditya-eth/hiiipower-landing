@@ -19,7 +19,6 @@ import {
   type WrappedResult,
 } from "@/lib/data-wrapped";
 import { WrappedStory } from "@/components/data-wrapped/wrapped-story";
-import { WrappedResultPanel } from "@/components/data-wrapped/wrapped-result-panel";
 
 /** Best guess from the browser's time zone; the visitor can change it. */
 function guessRegion(): RegionCode {
@@ -85,7 +84,7 @@ export function DataWrapped() {
     data: WrappedResult;
   } | null>(null);
   const [storyOpen, setStoryOpen] = React.useState(false);
-  const resultRef = React.useRef<HTMLDivElement>(null);
+  const handleRef = React.useRef<HTMLInputElement>(null);
 
   React.useEffect(() => setRegion(guessRegion()), []);
 
@@ -107,7 +106,13 @@ export function DataWrapped() {
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     setTouched(true);
-    if (!ready || !cleaned) return;
+    if (!cleaned) {
+      // The field is at the top of a long form, so bring it into view.
+      handleRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+      handleRef.current?.focus({ preventScroll: true });
+      return;
+    }
+    if (!ready) return;
     const input: WrappedInput = { region, years, apps };
     const data = computeWrapped(input);
     if (!data) return;
@@ -115,12 +120,10 @@ export function DataWrapped() {
     setStoryOpen(true);
   };
 
+  // Closing goes back to the form, filled in as it was, with no result below.
   const closeStory = () => {
     setStoryOpen(false);
-    setTimeout(
-      () => resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }),
-      150
-    );
+    setResult(null);
   };
 
   return (
@@ -147,6 +150,9 @@ export function DataWrapped() {
             <span className="text-white/40">@</span>
             <input
               id="wrapped-handle"
+              ref={handleRef}
+              aria-invalid={touched && !cleaned}
+              aria-describedby="wrapped-handle-note"
               value={handle}
               onChange={(e) => setHandle(e.target.value)}
               placeholder="yourhandle"
@@ -157,9 +163,15 @@ export function DataWrapped() {
               className="w-full bg-transparent py-3 pl-1 text-white placeholder:text-white/25 focus:outline-none"
             />
           </div>
-          <p className="mt-2 text-xs text-white/40">
+          <p
+            id="wrapped-handle-note"
+            className={`mt-2 text-xs ${touched && !cleaned ? "text-accent" : "text-white/40"}`}
+            role={touched && !cleaned ? "alert" : undefined}
+          >
             {touched && !cleaned
-              ? "Letters, numbers, dots and underscores, up to 30."
+              ? handle.trim().replace(/^@+/, "") === ""
+                ? "Add your @ to make your card."
+                : "Use letters, numbers, dots and underscores, up to 30."
               : "It goes on your card and your link. We can't see your account and don't save it."}
           </p>
         </div>
@@ -272,22 +284,20 @@ export function DataWrapped() {
           <Button type="submit" size="lg" className="w-full">
             See my {WRAPPED_YEAR} Wrapped
           </Button>
+          {touched && !ready && (
+            <p className="mt-3 text-center text-sm text-accent" role="alert">
+              {!cleaned && tickedCount === 0
+                ? "Add your @ and tick at least one app."
+                : !cleaned
+                  ? "Add your @ at the top to see your Wrapped."
+                  : "Tick at least one app to see your Wrapped."}
+            </p>
+          )}
           <p className="mt-4 text-center text-xs text-white/40">
             Worked out in your browser. Nothing you enter is saved.
           </p>
         </div>
       </motion.form>
-
-      {result && (
-        <div ref={resultRef} style={{ scrollMarginTop: "6rem" }}>
-          <WrappedResultPanel
-            handle={result.handle}
-            result={result.data}
-            path={sharePath(result.handle, result.input)}
-            onReplay={() => setStoryOpen(true)}
-          />
-        </div>
-      )}
 
       <AnimatePresence>
         {storyOpen && result && (
