@@ -358,12 +358,102 @@ function appBars(r: WrappedResult) {
   };
 }
 
+/* ---------- more drawings ---------- */
+
+/** Two bars: what big tech made, and what you made (nothing). */
+function themVsMe(r: WrappedResult) {
+  return (ctx: CanvasRenderingContext2D, top: number) => {
+    const rows: Array<[string, string, number]> = [
+      ["Big tech", fmtMoney(r.total), 1],
+      ["Me", "$0", 0],
+    ];
+    rows.forEach(([who, amount, share], idx) => {
+      const y = top + 20 + idx * 150;
+      if (y + 110 > ART_BOTTOM + 20) return;
+      ctx.fillStyle = idx === 0 ? STORY.fg : "rgba(242, 241, 236, 0.6)";
+      ctx.font = font(700, 44, "display");
+      ctx.textAlign = "left";
+      ctx.fillText(who, L, y + 44);
+      ctx.textAlign = "right";
+      ctx.fillText(amount, R, y + 44);
+      ctx.textAlign = "left";
+      roundRect(ctx, L, y + 68, INNER, 40, 20);
+      ctx.fillStyle = "rgba(242, 241, 236, 0.12)";
+      ctx.fill();
+      if (share > 0) {
+        roundRect(ctx, L, y + 68, INNER * share, 40, 20);
+        ctx.fillStyle = STORY.accent;
+        ctx.fill();
+      }
+    });
+  };
+}
+
+/** A square for each day of the year, filled for the days spent scrolling. */
+function dayGrid(r: WrappedResult) {
+  return (ctx: CanvasRenderingContext2D, top: number) => {
+    const days = 365;
+    const cols = 25;
+    const rows = Math.ceil(days / cols);
+    const avail = ART_BOTTOM - top - 50;
+    const cell = Math.min(INNER / cols, avail / rows);
+    if (cell < 6) return;
+    const s = cell * 0.78;
+    const filled = Math.min(days, r.daysYear);
+    for (let i = 0; i < days; i++) {
+      const x = L + (i % cols) * cell;
+      const y = top + Math.floor(i / cols) * cell;
+      roundRect(ctx, x, y, s, s, s * 0.25);
+      ctx.fillStyle = i < filled ? STORY.accent : "rgba(242, 241, 236, 0.14)";
+      ctx.fill();
+    }
+    ctx.fillStyle = STORY.muted;
+    ctx.font = font(500, 28, "body");
+    ctx.fillText(`${fmtNum(filled)} of 365 days`, L, top + rows * cell + 36);
+  };
+}
+
+/** One small "Ad" tile for each ad in an average day. */
+function adWall(r: WrappedResult) {
+  return (ctx: CanvasRenderingContext2D, top: number) => {
+    const count = Math.max(1, r.adsPerDay);
+    const avail = ART_BOTTOM - top - 50;
+    if (avail < 60) return;
+    let cell = 120;
+    let cols = 1;
+    for (; cell > 10; cell -= 2) {
+      cols = Math.floor(INNER / cell);
+      if (Math.ceil(count / cols) * cell * 0.62 <= avail) break;
+    }
+    const w = cell * 0.86;
+    const h = cell * 0.5;
+    const rowH = cell * 0.62;
+    for (let i = 0; i < count; i++) {
+      const x = L + (i % cols) * cell;
+      const y = top + Math.floor(i / cols) * rowH;
+      roundRect(ctx, x, y, w, h, Math.min(8, h * 0.2));
+      ctx.fillStyle = i % 7 === 0 ? STORY.accent : "rgba(242, 241, 236, 0.16)";
+      ctx.fill();
+      if (h >= 16) {
+        ctx.fillStyle = i % 7 === 0 ? "#060606" : "rgba(242, 241, 236, 0.6)";
+        ctx.font = font(700, Math.round(h * 0.5), "body");
+        ctx.textAlign = "center";
+        ctx.fillText("Ad", x + w / 2, y + h * 0.68);
+        ctx.textAlign = "left";
+      }
+    }
+    const used = Math.ceil(count / cols) * rowH;
+    ctx.fillStyle = STORY.muted;
+    ctx.font = font(500, 28, "body");
+    ctx.fillText("One day of ads.", L, top + used + 30);
+  };
+}
+
 /* ---------- the final recap card ---------- */
 
 /**
- * The share slide's card: a recap of the whole year on a pink background,
- * top apps on the left, the year's numbers on the right, then the total and
- * your type.
+ * The share slide's card: on a pink background, this year's total, then the
+ * year in three framed numbers: hours, ads and Big Macs.
  */
 export async function drawRecapCard(handle: string, r: WrappedResult): Promise<Blob> {
   await fontsReady();
@@ -385,85 +475,53 @@ export async function drawRecapCard(handle: string, r: WrappedResult): Promise<B
   await drawHeader(ctx, INK, INK_SOFT);
 
   ctx.fillStyle = INK;
-  fitFont(ctx, `@${handle}`, 800, 64, 34, INNER, "display");
-  ctx.fillText(`@${handle}`, L, 430);
-
-  // Two columns, like a year-end recap.
-  const colW = (INNER - 40) / 2;
-  const leftX = L;
-  const rightX = L + colW + 40;
-  const labelY = 530;
-  ctx.fillStyle = INK_SOFT;
-  setSpacing(ctx, 3);
-  ctx.font = font(600, 26, "body");
-  ctx.fillText("TOP APPS", leftX, labelY);
-  ctx.fillText("MY YEAR", rightX, labelY);
-  setSpacing(ctx, 0);
-
-  const apps = r.perApp.slice(0, 3);
-  apps.forEach((a, idx) => {
-    const y = labelY + 96 + idx * 104;
-    ctx.fillStyle = INK_SOFT;
-    ctx.font = font(700, 44, "display");
-    ctx.fillText(String(idx + 1), leftX, y);
-    ctx.fillStyle = INK;
-    fitFont(ctx, a.name, 800, 54, 28, colW - 60, "display");
-    ctx.fillText(a.name, leftX + 56, y);
-  });
-
-  const stats: Array<[string, string]> = [
-    [fmtNum(r.hoursYear), "hours"],
-    [fmtNum(r.adsYear), "ads"],
-    [fmtNum(r.bigMacs), r.bigMacs === 1 ? "Big Mac" : "Big Macs"],
-  ];
-  stats.forEach(([num, unit], idx) => {
-    const y = labelY + 96 + idx * 104;
-    ctx.fillStyle = INK;
-    ctx.font = font(800, 54, "display");
-    ctx.fillText(num, rightX, y);
-    const w = ctx.measureText(num).width;
-    ctx.fillStyle = INK_SOFT;
-    ctx.font = font(600, 34, "body");
-    ctx.fillText(unit, rightX + w + 14, y);
-  });
-
-  // Divider.
-  ctx.fillStyle = "rgba(6, 6, 6, 0.2)";
-  ctx.fillRect(L, 900, INNER, 3);
+  fitFont(ctx, `@${handle}`, 800, 60, 34, INNER, "display");
+  ctx.fillText(`@${handle}`, L, 420);
 
   // The total.
   ctx.fillStyle = INK_SOFT;
-  setSpacing(ctx, 3);
-  ctx.font = font(600, 26, "body");
-  ctx.fillText("BIG TECH MADE OFF ME", L, 980);
-  setSpacing(ctx, 0);
+  ctx.font = font(600, 40, "body");
+  ctx.fillText(`Big tech made this off me in ${WRAPPED_YEAR}:`, L, 510);
   ctx.fillStyle = INK;
-  fitFont(ctx, fmtMoney(r.total), 800, 280, 140, INNER, "display");
-  ctx.fillText(fmtMoney(r.total), L - 6, 1215);
+  fitFont(ctx, fmtMoney(r.total), 800, 250, 120, INNER, "display");
+  ctx.fillText(fmtMoney(r.total), L - 6, 720);
   ctx.fillStyle = INK_SOFT;
   ctx.font = font(600, 38, "body");
-  ctx.fillText(`this year, and ${fmtMoney(r.lifetime)} since ${r.sinceYear}.`, L, 1290);
+  ctx.fillText(`And ${fmtMoney(r.lifetime)} since ${r.sinceYear}. I got $0.`, L, 790);
 
-  // Type as a dark sticker.
-  ctx.fillStyle = INK_SOFT;
-  setSpacing(ctx, 3);
-  ctx.font = font(600, 26, "body");
-  ctx.fillText("MY TYPE", L, 1390);
-  setSpacing(ctx, 0);
-  ctx.save();
-  fitFont(ctx, r.persona.name, 800, 60, 32, INNER - 80, "display");
-  const pw = ctx.measureText(r.persona.name).width + 80;
-  ctx.translate(L + pw / 2, 1480);
-  ctx.rotate(-0.03);
-  roundRect(ctx, -pw / 2, -58, pw, 116, 58);
-  ctx.fillStyle = INK;
-  ctx.fill();
-  ctx.fillStyle = STORY.fg;
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillText(r.persona.name, 0, 4);
-  ctx.restore();
-  ctx.textBaseline = "alphabetic";
+  ctx.fillStyle = "rgba(6, 6, 6, 0.2)";
+  ctx.fillRect(L, 850, INNER, 3);
+
+  // Three framed numbers.
+  const stats: Array<{ num: string; text: string; note: string }> = [
+    {
+      num: fmtNum(r.hoursYear),
+      text: "hours of free labour",
+      note: `${fmtNum(r.daysYear)} full days of scrolling, unpaid.`,
+    },
+    {
+      num: fmtNum(r.adsYear),
+      text: "ads I never asked for",
+      note: `About ${fmtNum(r.adsPerDay)} a day, picked using my data.`,
+    },
+    {
+      num: fmtNum(r.bigMacs),
+      text: `${bigMacWord(r.bigMacs)} they bought with it`,
+      note: `At $${BIG_MAC_USD.toFixed(2)} each, the Big Mac index (July 2026).`,
+    },
+  ];
+  stats.forEach((st, idx) => {
+    const y = 960 + idx * 215;
+    ctx.fillStyle = INK;
+    fitFont(ctx, st.num, 800, 96, 60, INNER, "display");
+    ctx.fillText(st.num, L, y);
+    ctx.fillStyle = INK;
+    fitFont(ctx, st.text, 700, 44, 30, INNER, "display");
+    ctx.fillText(st.text, L, y + 58);
+    ctx.fillStyle = INK_SOFT;
+    ctx.font = font(500, 30, "body");
+    ctx.fillText(st.note, L, y + 102);
+  });
 
   drawFooter(ctx, INK, INK_SOFT);
   return toBlob(canvas);
@@ -484,6 +542,7 @@ export function slideSpec(key: string, r: WrappedResult): CardSpec | null {
         big: fmtMoney(r.total),
         line: "off my data.",
         sub: "I got a feed.",
+        extra: themVsMe(r),
       };
     case "bigmac":
       return {
@@ -514,7 +573,8 @@ export function slideSpec(key: string, r: WrappedResult): CardSpec | null {
         lead: "I scrolled for",
         big: fmtNum(r.hoursYear),
         line: "hours this year.",
-        sub: `That's ${fmtNum(r.daysYear)} full days.`,
+        sub: `That's ${fmtNum(r.daysYear)} full days, or about ${fmtNum(Math.max(1, Math.round(r.hoursYear / 2)))} movies.`,
+        extra: dayGrid(r),
       };
     case "ads":
       return {
@@ -522,6 +582,7 @@ export function slideSpec(key: string, r: WrappedResult): CardSpec | null {
         big: fmtNum(r.adsYear),
         line: "ads.",
         sub: `Around ${fmtNum(r.adsPerDay)} a day, most picked using my data.`,
+        extra: adWall(r),
       };
     case "type":
       return {

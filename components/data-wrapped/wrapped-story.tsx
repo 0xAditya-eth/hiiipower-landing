@@ -201,7 +201,7 @@ export function WrappedStory({
             That&apos;s {fmtNum(r.bigMacs)} {bigMacWord(r.bigMacs)}.
           </p>
           <div className="text-left">
-            <WrappedFacts result={r} />
+            <WrappedFacts result={r} hideTopApp />
           </div>
           <div className="mt-5" onClick={(e) => e.stopPropagation()}>
             <ShareButtons handle={handle} result={r} path={path} />

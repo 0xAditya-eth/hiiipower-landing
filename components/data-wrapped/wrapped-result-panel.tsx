@@ -13,10 +13,18 @@ import {
   type WrappedResult,
 } from "@/lib/data-wrapped";
 
-export function WrappedFacts({ result }: { result: WrappedResult }) {
+export function WrappedFacts({
+  result,
+  hideTopApp = false,
+}: {
+  result: WrappedResult;
+  hideTopApp?: boolean;
+}) {
   const facts: Array<[string, string]> = [
     [`Since ${result.sinceYear}`, fmtMoney(result.lifetime)],
-    ["Top app", `${result.topApp.name} · ${fmtMoney(result.topApp.value)}`],
+    ...(hideTopApp
+      ? []
+      : [["Top app", `${result.topApp.name} · ${fmtMoney(result.topApp.value)}`] as [string, string]]),
     ["Hours scrolled", fmtNum(result.hoursYear)],
     ["Ads seen", fmtNum(result.adsYear)],
     ["Type", result.persona.name],
