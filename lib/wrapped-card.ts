@@ -7,6 +7,7 @@ import {
   WRAPPED_YEAR,
   fmtMoney,
   fmtNum,
+  pickHoursSwap,
   type WrappedResult,
 } from "@/lib/data-wrapped";
 
@@ -504,11 +505,10 @@ export async function drawRecapCard(handle: string, r: WrappedResult): Promise<B
       text: "ads I never asked for",
       note: `About ${fmtNum(r.adsPerDay)} a day, picked using my data.`,
     },
-    {
-      num: fmtNum(r.bigMacs),
-      text: `${bigMacWord(r.bigMacs)} they bought with it`,
-      note: `At $${BIG_MAC_USD.toFixed(2)} each, the Big Mac index (July 2026).`,
-    },
+    (() => {
+      const pick = pickHoursSwap(r.hoursYear, handle);
+      return { num: fmtNum(pick.count), text: pick.text, note: pick.swap.note };
+    })(),
   ];
   stats.forEach((st, idx) => {
     const y = 960 + idx * 215;

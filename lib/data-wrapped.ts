@@ -336,7 +336,133 @@ export const fmtMoney = (n: number) => `$${n.toLocaleString("en-US")}`;
 export const fmtNum = (n: number) => n.toLocaleString("en-US");
 
 /** Shown under "How we got these numbers". */
+/* ---------- what those hours could have been ---------- */
+
+/**
+ * Things a year of scrolling could have paid for in time. Each `hours` figure
+ * comes from a source in WRAPPED_SOURCES. The final card shows one of these,
+ * picked so the count reads well for this person's hours.
+ */
+export type HoursSwap = {
+  id: string;
+  hours: number;
+  one: string;
+  many: string;
+  note: string;
+};
+
+export const HOURS_SWAPS: HoursSwap[] = [
+  {
+    id: "language",
+    hours: 600,
+    one: "new language I could have learned instead",
+    many: "new languages I could have learned instead",
+    note: "Spanish or French take about 600 hours each (US Foreign Service Institute).",
+  },
+  {
+    id: "commercial-pilot",
+    hours: 250,
+    one: "commercial pilot licence worth of flying",
+    many: "commercial pilot licences worth of flying",
+    note: "Each one needs 250 flight hours under FAA rules.",
+  },
+  {
+    id: "yoga-teacher",
+    hours: 200,
+    one: "yoga teacher training I could have done",
+    many: "yoga teacher trainings I could have done",
+    note: "Yoga Alliance's RYT 200 asks for a 200-hour training.",
+  },
+  {
+    id: "moon",
+    hours: 76,
+    one: "trip to the Moon",
+    many: "trips to the Moon",
+    note: "Apollo 11 took about 76 hours to reach lunar orbit (NASA).",
+  },
+  {
+    id: "private-pilot",
+    hours: 40,
+    one: "private pilot licence worth of flying",
+    many: "private pilot licences worth of flying",
+    note: "Each one needs at least 40 flight hours under FAA rules.",
+  },
+  {
+    id: "sleep",
+    hours: 7,
+    one: "night of sleep, gone to scrolling",
+    many: "nights of sleep, gone to scrolling",
+    note: "At the 7 hours a night the CDC says adults need.",
+  },
+];
+
+/** Counts that read well on a card. */
+const SWAP_MIN = 2;
+const SWAP_MAX = 40;
+
+function hashString(s: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+/**
+ * One swap for this person: among those whose count lands between 2 and 40,
+ * pick one by their handle and hours, so friends tend to see different ones
+ * but the same person always sees the same one.
+ */
+export function pickHoursSwap(
+  hoursYear: number,
+  handle: string
+): { swap: HoursSwap; count: number; text: string } {
+  const withCount = HOURS_SWAPS.map((swap) => ({
+    swap,
+    count: Math.floor(hoursYear / swap.hours),
+  }));
+  let pool = withCount.filter((s) => s.count >= SWAP_MIN && s.count <= SWAP_MAX);
+  if (pool.length === 0) {
+    // Very low or very high hours: take the one whose count is nearest the range.
+    const usable = withCount.filter((s) => s.count >= 1);
+    const sorted = (usable.length ? usable : withCount).sort((a, b) => {
+      const da = a.count > SWAP_MAX ? a.count - SWAP_MAX : SWAP_MIN - a.count;
+      const db = b.count > SWAP_MAX ? b.count - SWAP_MAX : SWAP_MIN - b.count;
+      return da - db;
+    });
+    pool = [sorted[0]];
+  }
+  const pick = pool[hashString(`${handle.toLowerCase()}:${hoursYear}`) % pool.length];
+  const count = Math.max(1, pick.count);
+  return { swap: pick.swap, count, text: count === 1 ? pick.swap.one : pick.swap.many };
+}
+
 export const WRAPPED_SOURCES: Array<{ label: string; href: string }> = [
+  {
+    label: "US Foreign Service Institute: Spanish and French take about 575-600 class hours (via Atlas & Boots)",
+    href: "https://www.atlasandboots.com/foreign-service-institute-language-difficulty/",
+  },
+  {
+    label: "FAA rules: 250 flight hours for a commercial pilot certificate (14 CFR 61.129)",
+    href: "https://www.law.cornell.edu/cfr/text/14/61.129",
+  },
+  {
+    label: "FAA: at least 40 flight hours for a private pilot certificate",
+    href: "https://www.faa.gov/faq/what-are-hourly-requirements-becoming-pilot",
+  },
+  {
+    label: "Yoga Alliance: RYT 200 needs a 200-hour training",
+    href: "https://yogaalliance.org/Standards-for-RYT-Credentials",
+  },
+  {
+    label: "NASA: Apollo 11 reached lunar orbit 75 hours 49 minutes after launch",
+    href: "https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_11i_Timeline.htm",
+  },
+  {
+    label: "CDC: most adults need at least 7 hours of sleep a night",
+    href: "https://cdc.gov/heart-disease/about/sleep-and-heart-health.html",
+  },
   {
     label: "The Economist's Big Mac index, July 2026: $6.22 for a Big Mac in the US (via econlife)",
     href: "https://econlife.com/2026/07/big-mac-index-3/",
