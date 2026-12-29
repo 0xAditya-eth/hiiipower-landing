@@ -201,7 +201,7 @@ export function WrappedStory({
             That&apos;s {fmtNum(r.bigMacs)} {bigMacWord(r.bigMacs)}.
           </p>
           <div className="text-left">
-            <WrappedFacts result={r} />
+            <WrappedFacts result={r} hideTopApp />
           </div>
           <div className="mt-5" onClick={(e) => e.stopPropagation()}>
             <ShareButtons handle={handle} result={r} path={path} />
@@ -267,9 +267,14 @@ export function WrappedStory({
   }, [onClose, next, prev]);
 
   const onTap = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (current.final) return;
     const rect = e.currentTarget.getBoundingClientRect();
-    if (e.clientX - rect.left < rect.width * 0.3) prev();
+    const leftSide = e.clientX - rect.left < rect.width * 0.3;
+    if (current.final) {
+      // On the last slide only a tap on the left goes back; buttons keep working.
+      if (leftSide && !(e.target as HTMLElement).closest("button, a")) prev();
+      return;
+    }
+    if (leftSide) prev();
     else next();
   };
 
@@ -344,9 +349,18 @@ export function WrappedStory({
         </div>
 
         {current.final ? (
-          <p className="pb-4 text-center text-[11px] text-white/30">
-            Estimates. See how we got them below.
-          </p>
+          <div className="flex items-center justify-between gap-3 px-5 pb-4">
+            <button
+              type="button"
+              onClick={prev}
+              className="rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs font-medium text-white transition hover:bg-white/15"
+            >
+              ‹ Back
+            </button>
+            <p className="text-right text-[11px] text-white/30">
+              Estimates from published sources. How we got them is on the page.
+            </p>
+          </div>
         ) : (
           <div className="flex flex-col items-center gap-2 pb-4">
             <button
