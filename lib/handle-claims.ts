@@ -33,7 +33,14 @@ export function getClaimConfig(): ClaimConfig {
   if (!keyId || !keySecret) {
     return { keyId, mode: "off", offReason: "Razorpay keys are not set" };
   }
-  if (keyId.startsWith("rzp_test_")) return { keyId, mode: "test" };
+  if (keyId.startsWith("rzp_test_")) {
+    // Test keys never run on the live site: a test payment there would tell a
+    // visitor their handle is reserved when no real money was taken.
+    if (process.env.VERCEL_ENV === "production") {
+      return { keyId, mode: "off", offReason: "Test keys aren't used in production" };
+    }
+    return { keyId, mode: "test" };
+  }
   if (keyId.startsWith("rzp_live_")) {
     if (!appDbConfigured()) {
       return {
