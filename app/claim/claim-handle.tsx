@@ -55,7 +55,7 @@ const pillClass =
 const pillButtonClass =
   "shrink-0 rounded-full bg-zinc-900 px-4 py-2 text-xs font-semibold tracking-wide text-white transition hover:bg-zinc-800 disabled:opacity-60";
 
-export function ClaimHandle({ mode }: { mode: Mode }) {
+export function ClaimHandle({ mode, demoReason }: { mode: Mode; demoReason?: string }) {
   const [priceLabel, setPriceLabel] = React.useState<string | null>(null);
   const [step, setStep] = React.useState<Step>({ kind: "pick" });
   const [handleInput, setHandleInput] = React.useState("");
@@ -207,17 +207,24 @@ export function ClaimHandle({ mode }: { mode: Mode }) {
             )}
             {mode === "demo" && (
               <p className="mx-auto mb-6 w-fit rounded-full border border-amber-300/30 px-3 py-1 text-xs text-amber-200">
-                Preview only: nothing is saved and no payment is taken.
+                Preview only: payments aren&apos;t set up here, so there&apos;s no checkout and
+                nothing is saved.{demoReason ? ` (${demoReason})` : ""}
               </p>
             )}
 
             <HeroCascade>
               <h1 className="font-display text-4xl font-semibold tracking-tight text-white sm:text-6xl">
-                {step.kind === "done" ? `@${step.handle} is yours` : "Claim your handle"}
+                {step.kind === "done"
+                  ? mode === "demo"
+                    ? `Preview: @${step.handle} would be yours`
+                    : `@${step.handle} is yours`
+                  : "Claim your handle"}
               </h1>
               <p className="mx-auto mt-5 max-w-xl text-balance text-sm leading-relaxed text-white/50 sm:text-base">
                 {step.kind === "done"
-                  ? `It's locked to ${step.email}. You're also on the waitlist, and we'll invite you soon.`
+                  ? mode === "demo"
+                    ? `This is a preview with no payment, so nothing was claimed. After a real payment, the page says it's locked to ${step.email}.`
+                    : `It's locked to ${step.email}. You're also on the waitlist, and we'll invite you soon.`
                   : `No invite needed. Pay ${priceLabel ?? "once"}${priceLabel ? " once" : ""} and your @ is locked to your email.`}
               </p>
             </HeroCascade>
