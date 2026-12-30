@@ -54,6 +54,9 @@ export async function POST(request: Request) {
         currency: mine.currency,
         handle: mine.handle,
         mode: config.mode,
+        // Set RAZORPAY_HIDE_CONTACT=1 only after Razorpay support has made the
+        // phone number optional on the account.
+        hideContact: process.env.RAZORPAY_HIDE_CONTACT === "1",
       });
     }
     if (mine) {
@@ -130,6 +133,9 @@ export async function POST(request: Request) {
         currency: order.currency,
         handle: parsed.handle,
         mode: config.mode,
+        // Set RAZORPAY_HIDE_CONTACT=1 only after Razorpay support has made the
+        // phone number optional on the account.
+        hideContact: process.env.RAZORPAY_HIDE_CONTACT === "1",
       });
     } catch (err) {
       await col.updateOne(

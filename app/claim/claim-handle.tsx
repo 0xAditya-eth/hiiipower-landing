@@ -132,6 +132,7 @@ export function ClaimHandle({ mode, demoReason }: { mode: Mode; demoReason?: str
         keyId?: string;
         amount?: number;
         currency?: string;
+        hideContact?: boolean;
       };
       if (!res.ok || !order.orderId) {
         setError(order.error || "Something went wrong. Try again.");
@@ -149,6 +150,10 @@ export function ClaimHandle({ mode, demoReason }: { mode: Mode; demoReason?: str
         name: "HiiiPower",
         description: `Handle @${handle}`,
         prefill: { email: cleanEmail },
+        // They already entered their email on our page, and it's the one the
+        // handle is locked to, so don't ask again or let it change here.
+        readonly: { email: true },
+        hidden: { email: true, ...(order.hideContact ? { contact: true } : {}) },
         theme: { color: "#ff3366" },
         modal: {
           ondismiss: () => {
