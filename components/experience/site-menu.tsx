@@ -44,6 +44,10 @@ const MENU_GROUPS: { heading?: string; links: MenuLink[] }[] = [
       },
       { label: "Terms of Service", href: "/tos" },
       { label: "Privacy Policy", href: "/privacy" },
+      { label: "Handle Claim Terms", href: "/claim-terms" },
+      { label: "Refund Policy", href: "/refunds" },
+      { label: "Shipping Policy", href: "/shipping" },
+      { label: "Contact Us", href: "/contact" },
     ],
   },
   {
