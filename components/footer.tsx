@@ -20,6 +20,7 @@ const FOOTER_LINKS = {
   Connect: [
     { label: "Instagram", href: "https://instagram.com/hiiipower_app", external: true },
     { label: "X (Twitter)", href: "https://x.com/hiiipower_zk", external: true },
+    { label: "About", href: "/about" },
     { label: "Support", href: "/support" },
   ],
 };

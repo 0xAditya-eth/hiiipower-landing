@@ -17,6 +17,22 @@ export const SOCIAL_PROFILES = [
 
 export const ORGANIZATION_ID = `${SITE_URL}/#organization`;
 
+/** Company details shown on /about. Keep in step with the Contact page. */
+export const COMPANY = {
+  legalName: "HiiiPower Technologies Private Limited",
+  email: "support@hiiipower.app",
+  phone: "+91 96506 93121",
+  phoneHref: "tel:+919650693121",
+  address: {
+    street: "Shop No. 2, Lakhi Market, Sector 31, Mathura Road",
+    city: "Faridabad",
+    region: "Haryana",
+    postalCode: "121003",
+    country: "India",
+    countryCode: "IN",
+  },
+} as const;
+
 /** Organization block shared by every JSON-LD graph on the site. */
 export const organizationJsonLd = {
   "@type": "Organization",
