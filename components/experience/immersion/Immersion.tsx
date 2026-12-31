@@ -13,6 +13,7 @@ import { FeedScreen } from "@/components/experience/phone-screens";
 import { GetAppBlock } from "@/components/experience/get-app-block";
 import { SiteMenu } from "@/components/experience/site-menu";
 import { BrandMark } from "@/components/experience/brand-mark";
+import { CompanyFooterLine } from "@/components/experience/company-footer-line";
 
 const CHAPTER_COPY: Record<string, { title: string; body: string }> = {
   feed: {
@@ -524,6 +525,17 @@ export function Immersion() {
               style={{ transform: "scaleX(0)" }}
             />
           </div>
+        </div>
+        {/* Company footer: takes the HUD's place once the finale is on screen */}
+        <div
+          className="absolute inset-x-0 bottom-0 px-6 pb-[max(1rem,env(safe-area-inset-bottom))] transition-opacity duration-300"
+          style={{
+            opacity: emailBarVisible ? 1 : 0,
+            pointerEvents: emailBarVisible ? "auto" : "none",
+          }}
+          inert={!emailBarVisible}
+        >
+          <CompanyFooterLine />
         </div>
       </div>
 

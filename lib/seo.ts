@@ -20,6 +20,8 @@ export const ORGANIZATION_ID = `${SITE_URL}/#organization`;
 /** Company details shown on /about. Keep in step with the Contact page. */
 export const COMPANY = {
   legalName: "HiiiPower Technologies Private Limited",
+  /** Corporate Identification Number from the MCA register. Shown only when set. */
+  cin: "U62013HR2026PTC149137" as string | null,
   email: "support@hiiipower.app",
   phone: "+91 96506 93121",
   phoneHref: "tel:+919650693121",
