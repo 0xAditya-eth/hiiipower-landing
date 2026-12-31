@@ -59,6 +59,7 @@ const MENU_GROUPS: { heading?: string; links: MenuLink[] }[] = [
         href: "https://x.com/hiiipower_zk",
         external: true,
       },
+      { label: "About", href: "/about" },
       { label: "Support", href: "/support" },
     ],
   },

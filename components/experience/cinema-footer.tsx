@@ -13,6 +13,9 @@ export function CinemaFooter() {
           </p>
         </div>
         <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted">
+          <Link href="/about" className="hover:text-foreground">
+            About
+          </Link>
           <Link href="/privacy" className="hover:text-foreground">
             Privacy
           </Link>
