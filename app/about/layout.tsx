@@ -28,6 +28,15 @@ const jsonLd = {
     {
       ...organizationJsonLd,
       telephone: COMPANY.phone,
+      ...(COMPANY.cin
+        ? {
+            identifier: {
+              "@type": "PropertyValue",
+              propertyID: "CIN",
+              value: COMPANY.cin,
+            },
+          }
+        : {}),
       address: {
         "@type": "PostalAddress",
         streetAddress: COMPANY.address.street,

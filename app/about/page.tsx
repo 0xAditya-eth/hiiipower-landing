@@ -51,6 +51,11 @@ export default function AboutPage() {
         <li>
           <strong className={legal.strong}>Legal name:</strong> {COMPANY.legalName}
         </li>
+        {COMPANY.cin && (
+          <li>
+            <strong className={legal.strong}>CIN:</strong> {COMPANY.cin}
+          </li>
+        )}
         <li>
           <strong className={legal.strong}>Brand:</strong> HiiiPower
         </li>
