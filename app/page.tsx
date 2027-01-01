@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Immersion } from "@/components/experience/immersion/Immersion";
+import { MotionHome } from "@/components/experience/motion-home/MotionHome";
 import { APP_STORE_LISTING_URL } from "@/lib/app-store";
 import { PLAY_STORE_LISTING_URL } from "@/lib/play-store";
 import {
@@ -44,7 +44,7 @@ export default function LandingPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLdHtml(jsonLd) }}
       />
-      <Immersion />
+      <MotionHome />
     </>
   );
 }
