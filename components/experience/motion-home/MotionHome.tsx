@@ -58,14 +58,14 @@ const STEPS = [
 /* ------------------------------------------------------------------ */
 /* The cast: twelve real posts travel through the whole page.          */
 /* They fly in, land in the phone, become each chapter's card stack,   */
-/* sit beside the steps and finally fold into the app icon.            */
+/* drift behind the steps, and at the end more and more posts fill in. */
 /* ------------------------------------------------------------------ */
 
 const ACTORS = [
   "/home/copenhagen.jpg", // 0  own
   "/home/post-dogs.jpg", // 1  own
   "/home/post-cat.jpg", // 2  own
-  "/home/verify-screen.jpg", // 3  human (the app's verification screen)
+  "/home/face-scan.jpg", // 3  human (real portrait, scanned in the chapter)
   "/home/post-crowd.jpg", // 4  human
   "/home/rajasthan.jpg", // 5  human
   "/home/moment-post.jpg", // 6  now (a live post with its place)
@@ -90,8 +90,23 @@ const EXTRAS = [
 ];
 /** Which actor lands in which phone slot. */
 const SLOT_ACTORS = [0, 1, 2, 4, 5, 7];
-/** Which actor sits beside each step. */
-const STEP_ACTORS = [4, 3, 6];
+/** More posts that only join at the end, so the wall keeps growing. */
+const END_MORE = [
+  "/home/post-cat.jpg",
+  "/home/golden-gate-park.jpg",
+  "/home/post-dogs.jpg",
+  "/home/rajasthan.jpg",
+  "/home/post-plant.jpg",
+  "/home/moment-post.jpg",
+  "/home/turkey.jpg",
+  "/home/post-car.jpg",
+  "/home/copenhagen.jpg",
+  "/home/post-crowd.jpg",
+  "/home/face-scan.jpg",
+  "/home/post-cat.jpg",
+  "/home/rajasthan.jpg",
+  "/home/post-dogs.jpg",
+];
 
 const BASE_W = 200; // actor width before scaling; aspect 4:5
 
@@ -119,6 +134,27 @@ const BACKDROP = (() => {
     const side = i % 2 ? 1 : -1;
     return { x: side * (0.62 + r() * 0.3), y: (r() * 2 - 1) * 0.8, z: -1300 - r() * 1400 };
   });
+})();
+
+/** End: a loose grid of spots that fills up as you scroll; order of arrival is shuffled. */
+const END_COUNT = ACTORS.length + EXTRAS.length + END_MORE.length;
+const END_SPOTS = (() => {
+  const r = seeded(91);
+  const cols = 6;
+  const rows = Math.ceil(END_COUNT / cols);
+  const spots = Array.from({ length: END_COUNT }, (_, k) => {
+    const col = k % cols;
+    const row = Math.floor(k / cols);
+    return {
+      x: ((col + 0.5) / cols) * 2 - 1 + (r() - 0.5) * 0.18,
+      y: ((row + 0.5) / rows) * 2 - 1 + (r() - 0.5) * 0.18,
+      z: -250 - r() * 1700,
+      rank: r(),
+    };
+  });
+  const sorted = spots.map((sp, k) => ({ k, rank: sp.rank })).sort((a, b) => a.rank - b.rank);
+  sorted.forEach((o, i) => (spots[o.k].rank = i / END_COUNT));
+  return spots;
 })();
 
 type Actor = { x: number; y: number; z: number; w: number; o: number; b: number; br: number; g: number; clip: number };
@@ -182,7 +218,11 @@ function StackOverlay({ c }: { c: (typeof CHAPTERS)[number] }) {
   return (
     <div className={s.vis} data-vis={c.k}>
       <div className={s.frame}>
-        {c.k === "human" ? <div className={s.scan} data-scan /> : null}
+        {c.k === "human" ? (
+          <div className={s.faceRing} data-ring>
+            <div className={s.scan} data-scan />
+          </div>
+        ) : null}
         {c.k === "now" ? (
           <>
             <div className={s.flash} data-flash />
@@ -213,10 +253,20 @@ function drawOverlay(v: HTMLElement, t: number) {
   const chip = v.querySelector<HTMLElement>("[data-chip]");
   if (k === "own" && chip) chip.style.opacity = bell(t, 0.8, 0.18).toFixed(3);
   if (k === "human") {
+    // Face check: an oval locks onto the face, a line sweeps it, the oval turns pink when verified
+    const ring = v.querySelector<HTMLElement>("[data-ring]");
     const scan = v.querySelector<HTMLElement>("[data-scan]");
+    const on = ease(win(t, 0.18, 0.28));
+    const ok = t >= 0.68;
+    if (ring) {
+      ring.style.opacity = on.toFixed(3);
+      ring.style.transform = `scale(${lerp(1.25, 1, on).toFixed(4)})`;
+      ring.style.borderColor = ok ? "#ff3366" : "rgba(242,241,236,0.9)";
+    }
     if (scan) {
-      scan.style.top = `${win(t, 0.28, 0.66) * 100}%`;
-      scan.style.opacity = t > 0.26 && t < 0.68 ? "1" : "0";
+      const sweep = win(t, 0.28, 0.66);
+      scan.style.top = `${(Math.sin(sweep * Math.PI * 2 - Math.PI / 2) * 0.5 + 0.5) * 100}%`;
+      scan.style.opacity = t > 0.27 && t < 0.67 ? "1" : "0";
     }
     if (chip) chip.style.opacity = win(t, 0.68, 0.76).toFixed(3);
   }
@@ -234,7 +284,7 @@ function drawOverlay(v: HTMLElement, t: number) {
 }
 
 /** Where card j of a chapter's stack sits, as the chapter plays (t 0..1). */
-function stackActor(k: ChapterKind, j: number, t: number, box: { x: number; y: number; w: number }): Actor {
+function stackActor(k: ChapterKind, j: number, t: number, box: { x: number; y: number; w: number; h: number }): Actor {
   const fan = ease(win(t, 0.05, 0.45));
   let x = j * lerp(12, 40, fan);
   let y = -j * lerp(12, 18, fan);
@@ -258,7 +308,8 @@ function stackActor(k: ChapterKind, j: number, t: number, box: { x: number; y: n
     b = lerp(b, 0, e);
     clip = e;
   }
-  return { x: box.x + x, y: box.y + y, z, w: box.w * 0.86 * sc, o, b, br: 1, g: 0, clip };
+  const cw = Math.min(box.w * 0.86, box.h * 0.8);
+  return { x: box.x + x, y: box.y + y, z, w: cw * sc, o, b, br: 1, g: 0, clip };
 }
 
 export function MotionHome() {
@@ -312,10 +363,9 @@ export function MotionHome() {
     const dots = qa("[data-dot]");
 
     const stepCards = qa("[data-step]");
-    const thumbs = qa("[data-thumb]");
     const rail = q("[data-rail]");
 
-    const endIcon = q("[data-end-icon]");
+    const moreEls = qa("[data-more]");
     const endSub = q("[data-end-sub]");
     const endApp = q("[data-end-app]");
     const cta = q("[data-cta]");
@@ -390,17 +440,33 @@ export function MotionHome() {
       const box = anchor(visEls[ci], W, H);
       return stackActor(CHAPTERS[ci].k, i % 3, chapterLocal(p, ci), box);
     };
-    const stepsTarget = (i: number, p: number, W: number, H: number): Actor => {
-      const si = STEP_ACTORS.indexOf(i);
-      if (si < 0) return backdropActor(i, W, H, p * 700, 0.38);
-      const a = anchor(thumbs[si], W, H);
-      const card = stepCards[si];
-      const shown = reduce ? 1 : card ? parseFloat(card.style.opacity || "0") || 0 : 1;
-      return { x: a.x, y: a.y, z: 0, w: a.w, o: shown, b: (1 - shown) * 10, br: 1, g: 0, clip: 0 };
+    const stepsTarget = (i: number, p: number, W: number, H: number): Actor => backdropActor(i, W, H, p * 700, 0.4);
+    /** End spot k, and how far along its arrival is at scene clock t. */
+    const endSpot = (k: number, W: number, H: number): Actor => {
+      const sp = END_SPOTS[k];
+      return {
+        x: sp.x * W * 0.56 + px * sp.z * -0.02,
+        y: sp.y * H * 0.56 + py * sp.z * -0.02,
+        z: sp.z,
+        w: flightW(W) * 0.9,
+        o: 1,
+        b: Math.min(9, Math.abs(sp.z + 500) / 220),
+        br: 0.5,
+        g: 0,
+        clip: 0,
+      };
     };
-    const endTarget = (W: number, H: number): Actor => {
-      const a = anchor(endIcon, W, H);
-      return { x: a.x, y: a.y, z: 0, w: a.w * 0.8, o: 1, b: 0, br: 1, g: 0, clip: 0 };
+    const endArrival = (k: number, t: number) => {
+      const a = 0.04 + END_SPOTS[k].rank * 0.8;
+      return reduce ? 1 : ease(win(t, a, a + 0.14));
+    };
+    const endFromFar = (k: number, t: number, W: number, H: number): Actor => {
+      const spot = endSpot(k, W, H);
+      const d = endArrival(k, t);
+      const far = { ...spot, z: spot.z - 2600, b: 10, o: 0 };
+      const st = mix(far, spot, d);
+      st.o = ease(win(d, 0, 0.35));
+      return st;
     };
 
     const visible = (el: HTMLElement | null) => {
@@ -444,15 +510,15 @@ export function MotionHome() {
       }
 
       if (scenes.what && visible(scenes.what)) {
-        const p = prog(scenes.what);
-        const rise = ease(win(p, 0, 0.4));
+        const p = reduce ? 1 : clamp(clockOf(scenes.what), 0, 1);
+        const rise = ease(win(p, 0.02, 0.42));
         if (phone) {
           phone.style.transform = `perspective(1000px) translate3d(${(px * 8).toFixed(1)}px,calc(${((1 - rise) * 40).toFixed(2)}vh + ${(py * 6).toFixed(1)}px),${(-(1 - rise) * 380).toFixed(1)}px)`;
           phone.style.opacity = ease(win(p, 0, 0.2)).toFixed(3);
         }
         if (halo) halo.style.opacity = rise.toFixed(3);
-        settleWords(qa("[data-w]", scenes.what), win(p, 0.05, 0.42));
-        qa("[data-body]", scenes.what).forEach((b) => settle(b, win(p, 0.35, 0.55)));
+        settleWords(qa("[data-w]", scenes.what), win(p, 0.08, 0.4));
+        qa("[data-body]", scenes.what).forEach((b) => settle(b, win(p, 0.32, 0.48)));
       }
 
       const pCh = prog(scenes.chapters);
@@ -476,26 +542,22 @@ export function MotionHome() {
 
       const pSteps = prog(scenes.steps);
       if (scenes.steps && visible(scenes.steps)) {
-        settleWords(qa("[data-w]", scenes.steps), win(pSteps, 0, 0.25));
-        stepCards.forEach((c, i) => settle(c, win(pSteps, 0.2 + i * 0.17, 0.4 + i * 0.17)));
+        const c = reduce ? 1 : clamp(clockOf(scenes.steps), 0, 1);
+        settleWords(qa("[data-w]", scenes.steps), win(c, 0.05, 0.3));
+        stepCards.forEach((card, i) => settle(card, win(c, 0.25 + i * 0.14, 0.42 + i * 0.14)));
         if (rail) {
-          const r = ease(win(pSteps, 0.25, 0.8)).toFixed(4);
+          const r = ease(win(c, 0.3, 0.8)).toFixed(4);
           rail.style.transform = W <= 760 ? `scaleY(${r})` : `scaleX(${r})`;
         }
       }
 
       let pEnd = 0;
       if (scenes.end && visible(scenes.end)) {
-        pEnd = prog(scenes.end);
-        if (endIcon) {
-          const a = ease(win(pEnd, 0.32, 0.46));
-          endIcon.style.opacity = a.toFixed(3);
-          endIcon.style.transform = `scale(${lerp(0.6, 1, a).toFixed(4)})`;
-        }
-        settleWords(qa("[data-w]", scenes.end), win(pEnd, 0.42, 0.62));
-        if (endSub) settle(endSub, win(pEnd, 0.58, 0.7));
+        pEnd = reduce ? 1 : clamp(clockOf(scenes.end), 0, 1);
+        settleWords(qa("[data-w]", scenes.end), win(pEnd, 0.12, 0.34));
+        if (endSub) settle(endSub, win(pEnd, 0.3, 0.42));
         if (endApp) {
-          const a = win(pEnd, 0.66, 0.8);
+          const a = win(pEnd, 0.38, 0.5);
           settle(endApp, a);
           const live = a > 0.6;
           endApp.style.pointerEvents = live ? "auto" : "none";
@@ -503,7 +565,7 @@ export function MotionHome() {
         }
       }
       if (cta) {
-        const hide = ease(win(pEnd, 0.5, 0.65));
+        const hide = ease(win(pEnd, 0.3, 0.45));
         cta.style.opacity = (1 - hide).toFixed(3);
         cta.style.pointerEvents = hide > 0.5 ? "none" : "auto";
       }
@@ -522,7 +584,7 @@ export function MotionHome() {
         if (activeId === "intro") {
           st = introActor(i, pIntro, W, H);
         } else if (activeId === "what") {
-          const d = done || ease(win(t, 0.1 + i * 0.025, 0.55 + i * 0.025));
+          const d = done || ease(win(t, i * 0.02, 0.45 + i * 0.02));
           st = mix(introActor(i, 1, W, H), whatTarget(i, W, H), d);
         } else if (activeId === "chapters") {
           const d = done || ease(win(t, 0.005 + i * 0.008, 0.17 + i * 0.008));
@@ -531,16 +593,24 @@ export function MotionHome() {
           const d = done || ease(win(t, 0.08 + i * 0.02, 0.42 + i * 0.02));
           st = mix(chaptersTarget(i, 1, W, H), stepsTarget(i, pSteps, W, H), d);
         } else if (activeId === "end") {
-          const d = done || ease(win(t, 0.12 + i * 0.022, 0.5 + i * 0.022));
-          st = mix(stepsTarget(i, 1, W, H), endTarget(W, H), d);
-          st.o *= 1 - ease(win(d, 0.78, 1)); // fold into the app icon
+          // The posts already on screen drift to their spots while more keep arriving
+          st = mix(stepsTarget(i, 1, W, H), endSpot(i, W, H), done || ease(win(t, 0, 0.3)));
         }
         paint(el, st);
       });
 
-      // Extra posts only fly past in the opening
+      // Extra posts fly past in the opening, then return at the end
+      const endClock = active >= 0 ? sceneClock[active] : 0;
+      const atEnd = activeId === "end";
+      moreEls.forEach((el, i) => {
+        paint(el, atEnd ? endFromFar(ACTORS.length + EXTRAS.length + i, endClock, W, H) : HIDDEN);
+      });
       const showExtras = activeId === "intro" && !reduce;
       extraEls.forEach((el, i) => {
+        if (atEnd) {
+          paint(el, endFromFar(ACTORS.length + i, endClock, W, H));
+          return;
+        }
         if (!showExtras) {
           el.style.opacity = "0";
           return;
@@ -604,6 +674,11 @@ export function MotionHome() {
         {ACTORS.map((src, i) => (
           <div key={`a${i}`} className={s.actor} data-actor>
             <img src={src} alt="" decoding="async" />
+          </div>
+        ))}
+        {END_MORE.map((src, i) => (
+          <div key={`m${i}`} className={s.actor} data-more>
+            <img src={src} alt="" decoding="async" loading="lazy" />
           </div>
         ))}
       </div>
@@ -701,7 +776,7 @@ export function MotionHome() {
           </div>
         </section>
 
-        {/* 4. How you get in: three of the posts settle beside the steps */}
+        {/* 4. How you get in: the posts drift behind the steps */}
         <section className={s.scene} style={{ height: "260vh" }} data-scene="steps">
           <div className={s.stick}>
             <div className={s.stepsWrap}>
@@ -711,12 +786,9 @@ export function MotionHome() {
               <div className={s.steps}>
                 <div className={s.rail} data-rail />
                 {STEPS.map((st) => (
-                  <div key={st.t} className={s.stepRow}>
-                    <div className={s.thumb} data-thumb />
-                    <div className={s.step} data-step>
-                      <h3 className="font-display">{st.t}</h3>
-                      <p>{st.b}</p>
-                    </div>
+                  <div key={st.t} className={s.step} data-step>
+                    <h3 className="font-display">{st.t}</h3>
+                    <p>{st.b}</p>
                   </div>
                 ))}
               </div>
@@ -724,13 +796,10 @@ export function MotionHome() {
           </div>
         </section>
 
-        {/* 5. End: every post folds into the app icon, then the app links */}
+        {/* 5. End: more and more posts fill in behind the app links */}
         <section ref={endRef} className={s.scene} style={{ height: "300vh" }} data-scene="end">
           <div className={s.stick}>
             <div className={s.endCopy}>
-              <div className={s.endIcon} data-end-icon>
-                <BrandMark size={84} src="/icon2-inverted.png" invert={false} />
-              </div>
               <h2 className={`font-display ${s.h2}`}>
                 <Words text="Ready to join the real world?" />
               </h2>
