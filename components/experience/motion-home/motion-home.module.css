@@ -135,39 +135,12 @@
   }
 }
 
-/* Frosted glass that clears off the wordmark */
-.glass {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  backdrop-filter: blur(var(--gb, 24px)) saturate(1.2);
-  -webkit-backdrop-filter: blur(var(--gb, 24px)) saturate(1.2);
-  background: linear-gradient(
-    120deg,
-    rgba(255, 255, 255, 0.07),
-    rgba(255, 255, 255, 0.01) 40%,
-    rgba(255, 255, 255, 0.05) 60%,
-    rgba(255, 255, 255, 0)
-  );
-}
-.glass::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.12) 45%, transparent 55%);
-  transform: translateX(var(--sheen, -60%));
-}
-
 /* 3D layers */
-.tunnel,
 .cloud,
 .field {
   position: absolute;
   inset: 0;
   pointer-events: none;
-}
-.tunnel {
-  perspective: 620px;
 }
 .cloud {
   perspective: 1000px;
@@ -196,11 +169,6 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-}
-.tunnel .card {
-  width: clamp(180px, 24vw, 300px);
-  aspect-ratio: 4 / 3;
-  border-radius: 14px;
 }
 .cloud .card {
   border-radius: 10px;
@@ -527,24 +495,24 @@
 }
 
 /* ---------- end ---------- */
-.ring {
+.oneLayer {
   position: absolute;
   inset: 0;
-  perspective: 1100px;
   pointer-events: none;
 }
-.ringInner {
+.onePost {
   position: absolute;
-  left: 50%;
-  top: 50%;
-  transform-style: preserve-3d;
-  will-change: transform;
+  inset: 0;
+  overflow: hidden;
+  opacity: 0;
+  transform-origin: 50% 50%;
+  will-change: transform, opacity, filter;
 }
-.ringInner .card {
-  opacity: 1;
-  width: clamp(110px, 12vw, 170px);
-  margin: 0;
-  filter: brightness(0.55);
+.onePost img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 .endCopy {
   position: absolute;
