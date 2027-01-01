@@ -54,6 +54,7 @@
 }
 .stick {
   position: sticky;
+  z-index: 6;
   top: 0;
   height: 100vh;
   height: 100svh;
@@ -200,6 +201,37 @@
   will-change: transform, opacity, filter;
 }
 
+/* ---------- the cast: posts that travel through every scene ---------- */
+.actors {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  perspective: 900px;
+  pointer-events: none;
+  overflow: hidden;
+}
+.actor {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 200px;
+  aspect-ratio: 4 / 5;
+  margin: -125px 0 0 -100px;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #111;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  opacity: 0;
+  will-change: transform, opacity, filter;
+}
+.actor img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 /* ---------- text + layout ---------- */
 .split {
   position: absolute;
@@ -221,6 +253,20 @@
 }
 .w {
   display: inline-block;
+  opacity: 0;
+  will-change: transform, opacity, filter;
+}
+.copy {
+  position: relative;
+}
+.note {
+  display: inline-block;
+  margin: 1rem 0 0;
+  padding: 0.4rem 0.85rem;
+  border: 1px solid rgba(255, 51, 102, 0.55);
+  border-radius: 999px;
+  font-size: 0.92rem;
+  color: rgba(242, 241, 236, 0.8);
   opacity: 0;
   will-change: transform, opacity, filter;
 }
@@ -251,25 +297,25 @@
   width: min(300px, 34svh);
   aspect-ratio: 9 / 19.5;
   border-radius: 44px;
-  padding: 10px;
-  background: linear-gradient(145deg, #2a2a2a, #0d0d0d);
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 60px 120px rgba(0, 0, 0, 0.7);
+  border: 10px solid #1c1c1c;
+  background: transparent;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1), 0 60px 120px rgba(0, 0, 0, 0.6);
   will-change: transform, opacity;
 }
 @media (max-width: 760px) {
   .phone {
     width: min(58vw, 24svh);
     border-radius: 30px;
-    padding: 7px;
+    border-width: 7px;
   }
 }
 .scr {
   position: relative;
   width: 100%;
   height: 100%;
-  border-radius: 35px;
+  border-radius: 34px;
   overflow: hidden;
-  background: #0c0c0c;
+  background: transparent;
   padding: 44px 9px 9px;
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -320,6 +366,7 @@
 /* ---------- card stacks (chapters) ---------- */
 .vis {
   position: relative;
+  z-index: 2;
   justify-self: center;
   align-self: center;
   width: min(300px, 70vw);
@@ -335,6 +382,20 @@
   border: 1px solid rgba(255, 255, 255, 0.1);
   box-shadow: 0 30px 70px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.15);
   will-change: transform, opacity, filter;
+}
+.frame {
+  position: absolute;
+  left: 7%;
+  width: 86%;
+  top: 50%;
+  aspect-ratio: 4 / 5;
+  transform: translateY(-50%);
+  border-radius: 18px;
+  overflow: hidden;
+}
+.vis .rowTag {
+  left: calc(7% + 12px);
+  transform: translateY(-50%);
 }
 .chip {
   position: absolute;
@@ -365,10 +426,6 @@
   padding: 5px 10px;
   border-radius: 99px;
   opacity: 0;
-}
-.vis[data-vis="order"] .tag {
-  top: 50%;
-  transform: translateY(-50%);
 }
 .scan {
   position: absolute;
@@ -452,7 +509,20 @@
   transform-origin: left;
   transform: scaleX(0);
 }
+.stepRow {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+.thumb {
+  flex: none;
+  width: clamp(56px, 5.5vw, 78px);
+  aspect-ratio: 4 / 5;
+  border-radius: 12px;
+}
 .step {
+  flex: 1;
   position: relative;
   padding: clamp(1.25rem, 2.5vw, 2rem);
   border-radius: 22px;
@@ -526,6 +596,12 @@
 }
 .endCopy .h2 {
   text-shadow: 0 4px 40px rgba(0, 0, 0, 0.7);
+}
+.endIcon {
+  margin-bottom: 1.5rem;
+  opacity: 0;
+  filter: drop-shadow(0 0 40px rgba(255, 51, 102, 0.35));
+  will-change: transform, opacity;
 }
 .endSub {
   margin: 1rem 0 0;

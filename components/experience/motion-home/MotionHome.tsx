@@ -4,70 +4,47 @@
 import React from "react";
 import Link from "next/link";
 import s from "./motion-home.module.css";
-import {
-  bell,
-  clamp,
-  ease,
-  lerp,
-  sceneProgress,
-  seeded,
-  settle,
-  settleWords,
-  win,
-} from "./motion";
-import { BrandMark } from "@/components/experience/brand-mark";
+import { bell, clamp, ease, lerp, sceneProgress, seeded, settle, settleWords, win } from "./motion";
 import { SiteMenu } from "@/components/experience/site-menu";
+import { BrandMark } from "@/components/experience/brand-mark";
 import { GetAppBlock } from "@/components/experience/get-app-block";
 import { CompanyFooterLine } from "@/components/experience/company-footer-line";
 
-/** Real posts from the app's discover feed, and the site's own photos. */
-const PHOTOS = [
-  "/home/post-cat.jpg",
-  "/home/post-crowd.jpg",
-  "/home/post-dogs.jpg",
-  "/home/post-plant.jpg",
-  "/home/post-car.jpg",
-  "/home/copenhagen.jpg",
-  "/home/rajasthan.jpg",
-  "/home/turkey.jpg",
-  "/home/golden-gate-park.jpg",
-];
-const photo = (i: number) => PHOTOS[i % PHOTOS.length];
+/* ------------------------------------------------------------------ */
+/* Copy                                                                */
+/* ------------------------------------------------------------------ */
 
 const HERO_LINE = "Social media that’s actually yours.";
 const FILM_LINES = ["Your life is online.", "Someone else owns it.", "Take it back."];
 const WHAT = {
   title: "So what is HiiiPower?",
-  body: "A social app for the people you actually know. What you share stays yours.",
+  body: "A social app where everyone is a real person, every photo is taken live, and your data stays yours.",
 };
 
 type ChapterKind = "own" | "human" | "now" | "order";
-const CHAPTERS: { k: ChapterKind; title: string; body: string; photos: number[]; chip?: string }[] = [
+const CHAPTERS: { k: ChapterKind; title: string; body: string; note?: string; chip?: string }[] = [
   {
     k: "own",
     title: "You own it. Really.",
-    body: "Your posts, your data, your call. Delete anything, any time.",
-    photos: [5, 2, 0],
+    body: "No ads. No data harvesting. Your posts and your data stay yours, to keep or delete any time.",
+    note: "Coming soon: earn from your own data, on your terms.",
     chip: "Deleted",
   },
   {
     k: "human",
     title: "Bots don’t get in.",
-    body: "Everyone proves they’re human once, with a quick face check.",
-    photos: [1, 6, 3],
+    body: "Everyone proves they’re human once, with a quick face check. No bots, no brand pages, no fake profiles.",
     chip: "Verified human",
   },
   {
     k: "now",
-    title: "Now, not your camera roll.",
-    body: "Photos are taken in the app, in the moment. No filters, no edits.",
-    photos: [7, 4, 8],
+    title: "Real moments. Taken live.",
+    body: "Every photo is taken in the app, in the moment. No filters, no edits, no AI slop.",
   },
   {
     k: "order",
-    title: "Your friends, in order.",
-    body: "No algorithm picking for you. Catch up, then put the phone down.",
-    photos: [0, 3, 5],
+    title: "Nothing pushed. Nothing buried.",
+    body: "No algorithm picking for you. Catch up on your friends, then put the phone down.",
   },
 ];
 const ORDER_TAGS = ["2m ago", "18m ago", "1h ago"];
@@ -78,52 +55,111 @@ const STEPS = [
   { t: "Share what’s real.", b: "Your first moment, taken live." },
 ];
 
-/* Deterministic layouts, so server and client render the same markup. */
-/**
- * Posts fly past the camera flat, facing the screen. They sit on an oval
- * around the middle so the film lines in the centre stay clear.
- */
-const FLIGHT_LENGTH = 6400;
+/* ------------------------------------------------------------------ */
+/* The cast: twelve real posts travel through the whole page.          */
+/* They fly in, land in the phone, become each chapter's card stack,   */
+/* sit beside the steps and finally fold into the app icon.            */
+/* ------------------------------------------------------------------ */
+
+const ACTORS = [
+  "/home/copenhagen.jpg", // 0  own
+  "/home/post-dogs.jpg", // 1  own
+  "/home/post-cat.jpg", // 2  own
+  "/home/verify-screen.jpg", // 3  human (the app's verification screen)
+  "/home/post-crowd.jpg", // 4  human
+  "/home/rajasthan.jpg", // 5  human
+  "/home/moment-post.jpg", // 6  now (a live post with its place)
+  "/home/post-car.jpg", // 7  now
+  "/home/golden-gate-park.jpg", // 8  now
+  "/home/turkey.jpg", // 9  order
+  "/home/post-plant.jpg", // 10 order
+  "/home/post-crowd.jpg", // 11 order
+];
+/** Posts that only fly past in the opening, for density. */
+const EXTRAS = [
+  "/home/post-plant.jpg",
+  "/home/turkey.jpg",
+  "/home/post-car.jpg",
+  "/home/golden-gate-park.jpg",
+  "/home/post-dogs.jpg",
+  "/home/copenhagen.jpg",
+  "/home/post-cat.jpg",
+  "/home/rajasthan.jpg",
+  "/home/post-crowd.jpg",
+  "/home/moment-post.jpg",
+];
+/** Which actor lands in which phone slot. */
+const SLOT_ACTORS = [0, 1, 2, 4, 5, 7];
+/** Which actor sits beside each step. */
+const STEP_ACTORS = [4, 3, 6];
+
+const BASE_W = 200; // actor width before scaling; aspect 4:5
+
 const FLIGHT = (() => {
   const r = seeded(11);
-  return Array.from({ length: 22 }, (_, i) => {
-    const a = (i / 22) * Math.PI * 2 * 3 + r() * 0.6;
-    const rad = 0.62 + r() * 0.38;
-    return {
-      x: Math.cos(a) * rad,
-      y: Math.sin(a) * rad,
-      z: -300 - (i / 22) * FLIGHT_LENGTH,
-    };
+  return ACTORS.map((_, i) => {
+    const a = (i / ACTORS.length) * Math.PI * 2 + r() * 0.4;
+    const rad = 0.66 + r() * 0.3;
+    return { x: Math.cos(a) * rad, y: Math.sin(a) * rad, z: -450 - r() * 1900 };
   });
 })();
-const CLOUD = (() => {
-  const r = seeded(29);
-  return Array.from({ length: 6 }, () => ({
-    x: (r() * 2 - 1) * 0.85,
-    y: (r() * 2 - 1) * 0.8,
-    z: -400 - r() * 1400,
-  }));
+const EXTRA_LENGTH = 6400;
+const EXTRA_FLIGHT = (() => {
+  const r = seeded(23);
+  return EXTRAS.map((_, i) => {
+    const a = (i / EXTRAS.length) * Math.PI * 2 * 2 + r() * 0.6;
+    const rad = 0.62 + r() * 0.38;
+    return { x: Math.cos(a) * rad, y: Math.sin(a) * rad, z: -300 - (i / EXTRAS.length) * EXTRA_LENGTH };
+  });
 })();
-const DRIFT = (() => {
+/** Resting places away from the middle, far back, for actors not on stage. */
+const BACKDROP = (() => {
   const r = seeded(47);
-  return Array.from({ length: 6 }, () => ({
-    x: (r() * 2 - 1) * 0.95,
-    y: (r() * 2 - 1) * 0.75,
-    z: -1300 - r() * 1500,
-  }));
+  return ACTORS.map((_, i) => {
+    const side = i % 2 ? 1 : -1;
+    return { x: side * (0.62 + r() * 0.3), y: (r() * 2 - 1) * 0.8, z: -1300 - r() * 1400 };
+  });
 })();
-/** Ending A: posts fly in and settle into a wall behind the headline. */
-const WALL_COUNT = 12;
-const WALL = (() => {
-  const r = seeded(83);
-  return Array.from({ length: WALL_COUNT }, () => ({
-    x: (r() * 2 - 1) * 1.1,
-    y: (r() * 2 - 1) * 0.9,
-    z: -2600 - r() * 1800,
-    delay: r() * 0.35,
-  }));
-})();
-type Ending = "wall" | "one";
+
+type Actor = { x: number; y: number; z: number; w: number; o: number; b: number; br: number; g: number; clip: number };
+const HIDDEN: Actor = { x: 0, y: 0, z: -3000, w: BASE_W, o: 0, b: 0, br: 1, g: 0, clip: 0 };
+
+function mix(a: Actor, b: Actor, t: number): Actor {
+  return {
+    x: lerp(a.x, b.x, t),
+    y: lerp(a.y, b.y, t),
+    z: lerp(a.z, b.z, t),
+    w: lerp(a.w, b.w, t),
+    o: lerp(a.o, b.o, t),
+    b: lerp(a.b, b.b, t),
+    br: lerp(a.br, b.br, t),
+    g: lerp(a.g, b.g, t),
+    clip: lerp(a.clip, b.clip, t),
+  };
+}
+
+function paint(el: HTMLElement, a: Actor) {
+  el.style.opacity = clamp(a.o, 0, 1).toFixed(3);
+  if (a.o <= 0.001) return;
+  el.style.transform = `translate3d(${a.x.toFixed(1)}px,${a.y.toFixed(1)}px,${a.z.toFixed(1)}px) scale(${(a.w / BASE_W).toFixed(4)})`;
+  el.style.zIndex = String(Math.round(6000 + a.z));
+  const f: string[] = [];
+  if (a.b > 0.2) f.push(`blur(${(Math.round(a.b * 2) / 2).toFixed(1)}px)`);
+  if (a.g > 0.01) f.push(`grayscale(${a.g.toFixed(2)})`);
+  if (Math.abs(a.br - 1) > 0.01) f.push(`brightness(${a.br.toFixed(3)})`);
+  el.style.filter = f.length ? f.join(" ") : "none";
+  el.style.clipPath =
+    a.clip > 0.001
+      ? `inset(${(a.clip * 33).toFixed(2)}% ${(a.clip * 3).toFixed(2)}% ${(a.clip * 33).toFixed(2)}% ${(a.clip * 3).toFixed(2)}% round 18px)`
+      : "none";
+}
+
+/** Centre of an element, relative to the viewport centre. */
+function anchor(el: Element | null | undefined, W: number, H: number) {
+  if (!el) return { x: 0, y: 0, w: 0, h: 0 };
+  const r = el.getBoundingClientRect();
+  return { x: r.left + r.width / 2 - W / 2, y: r.top + r.height / 2 - H / 2, w: r.width, h: r.height };
+}
 
 function Words({ text }: { text: string }) {
   const parts = text.split(" ");
@@ -141,24 +177,28 @@ function Words({ text }: { text: string }) {
   );
 }
 
-function CardStack({ c }: { c: (typeof CHAPTERS)[number] }) {
+/** Overlays that sit on top of a chapter's card stack (the photos themselves are actors). */
+function StackOverlay({ c }: { c: (typeof CHAPTERS)[number] }) {
   return (
     <div className={s.vis} data-vis={c.k}>
-      {c.photos.map((p, j) => (
-        <div key={j} className={s.vc} data-vc>
-          <img src={photo(p)} alt="" decoding="async" />
-          {c.k === "order" ? <span className={s.tag} data-tag>{ORDER_TAGS[j]}</span> : null}
-          {j === 0 && c.k === "human" ? <div className={s.scan} data-scan /> : null}
-          {j === 0 && c.k === "now" ? (
-            <>
-              <div className={s.flash} data-flash />
-              <span className={s.tag} data-clock>
-                Now
-              </span>
-            </>
-          ) : null}
-        </div>
-      ))}
+      <div className={s.frame}>
+        {c.k === "human" ? <div className={s.scan} data-scan /> : null}
+        {c.k === "now" ? (
+          <>
+            <div className={s.flash} data-flash />
+            <span className={s.tag} data-clock>
+              Now
+            </span>
+          </>
+        ) : null}
+      </div>
+      {c.k === "order"
+        ? ORDER_TAGS.map((t, j) => (
+            <span key={t} className={`${s.tag} ${s.rowTag}`} style={{ top: `calc(50% + ${(j - 1) * 128}px)` }} data-tag>
+              {t}
+            </span>
+          ))
+        : null}
       {c.chip ? (
         <span className={s.chip} data-chip>
           {c.chip}
@@ -168,41 +208,8 @@ function CardStack({ c }: { c: (typeof CHAPTERS)[number] }) {
   );
 }
 
-function drawStack(v: HTMLElement, t: number) {
+function drawOverlay(v: HTMLElement, t: number) {
   const k = v.dataset.vis as ChapterKind;
-  const cards = Array.from(v.querySelectorAll<HTMLElement>("[data-vc]"));
-  const fan = ease(win(t, 0.05, 0.45));
-  cards.forEach((c, j) => {
-    let x = j * lerp(12, 40, fan);
-    let y = -j * lerp(12, 18, fan);
-    let z = -j * 90;
-    let op = 1;
-    let blur = j * 1.2 * (1 - fan);
-    let sc = 1;
-    let clip = "none";
-    if (k === "own" && j === 0) {
-      // Delete: the top photo lifts off and dissolves
-      const d = ease(win(t, 0.58, 0.78));
-      op = 1 - d;
-      blur = d * 14;
-      sc = lerp(1, 1.18, d);
-      y -= d * 30;
-    }
-    if (k === "order") {
-      // Pile sorts itself into a timeline
-      const e = ease(win(t, 0.1, 0.6));
-      x = lerp(x, 0, e);
-      y = lerp(y, (j - 1) * 128, e);
-      z = lerp(z, 0, e);
-      blur = lerp(blur, 0, e);
-      clip = `inset(${(e * 33).toFixed(2)}% ${(e * 3).toFixed(2)}% ${(e * 33).toFixed(2)}% ${(e * 3).toFixed(2)}% round 18px)`;
-    }
-    c.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,${z.toFixed(1)}px) scale(${sc.toFixed(4)})`;
-    c.style.opacity = op.toFixed(3);
-    c.style.filter = blur > 0.2 ? `blur(${blur.toFixed(1)}px)` : "none";
-    c.style.clipPath = clip;
-    c.style.zIndex = String(10 - j);
-  });
   const chip = v.querySelector<HTMLElement>("[data-chip]");
   if (k === "own" && chip) chip.style.opacity = bell(t, 0.8, 0.18).toFixed(3);
   if (k === "human") {
@@ -226,6 +233,34 @@ function drawStack(v: HTMLElement, t: number) {
   }
 }
 
+/** Where card j of a chapter's stack sits, as the chapter plays (t 0..1). */
+function stackActor(k: ChapterKind, j: number, t: number, box: { x: number; y: number; w: number }): Actor {
+  const fan = ease(win(t, 0.05, 0.45));
+  let x = j * lerp(12, 40, fan);
+  let y = -j * lerp(12, 18, fan);
+  let z = -j * 90;
+  let o = 1;
+  let b = j * 1.2 * (1 - fan);
+  let sc = 1;
+  let clip = 0;
+  if (k === "own" && j === 0) {
+    const d = ease(win(t, 0.58, 0.78)); // delete: the top post lifts off and dissolves
+    o = 1 - d;
+    b = d * 14;
+    sc = lerp(1, 1.18, d);
+    y -= d * 30;
+  }
+  if (k === "order") {
+    const e = ease(win(t, 0.1, 0.6)); // the pile sorts itself into a timeline
+    x = lerp(x, 0, e);
+    y = lerp(y, (j - 1) * 128, e);
+    z = lerp(z, 0, e);
+    b = lerp(b, 0, e);
+    clip = e;
+  }
+  return { x: box.x + x, y: box.y + y, z, w: box.w * 0.86 * sc, o, b, br: 1, g: 0, clip };
+}
+
 export function MotionHome() {
   const rootRef = React.useRef<HTMLDivElement>(null);
   const endRef = React.useRef<HTMLElement>(null);
@@ -234,21 +269,22 @@ export function MotionHome() {
     const el = endRef.current;
     if (!el) return;
     const top = el.getBoundingClientRect().top + window.scrollY;
-    window.scrollTo({ top: top + (el.offsetHeight - window.innerHeight) * 0.75 });
+    window.scrollTo({ top: top + (el.offsetHeight - window.innerHeight) * 0.85 });
   }, []);
 
   React.useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
-    const q = <T extends HTMLElement = HTMLElement>(sel: string, r: ParentNode = root) =>
-      r.querySelector<T>(sel);
+    const q = <T extends HTMLElement = HTMLElement>(sel: string, r: ParentNode = root) => r.querySelector<T>(sel);
     const qa = <T extends HTMLElement = HTMLElement>(sel: string, r: ParentNode = root) =>
       Array.from(r.querySelectorAll<T>(sel));
 
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const finePointer = window.matchMedia("(pointer: fine)").matches;
 
-    const scenes = {
+    const order = ["intro", "what", "chapters", "steps", "end"] as const;
+    type SceneId = (typeof order)[number];
+    const scenes: Record<SceneId, HTMLElement | null> = {
       intro: q("[data-scene=intro]"),
       what: q("[data-scene=what]"),
       chapters: q("[data-scene=chapters]"),
@@ -256,41 +292,30 @@ export function MotionHome() {
       end: q("[data-scene=end]"),
     };
 
-    // Intro
+    const actorEls = qa("[data-actor]");
+    const extraEls = qa("[data-extra]");
+
     const wm = q("[data-wm]");
     const letters = qa("[data-letter]");
     const sub = q("[data-sub]");
     const hint = q("[data-hint]");
     const tint = q("[data-tint]");
-    const flight = qa("[data-flight-card]");
     const filmLines = qa("[data-film-line]");
-    // What
+
     const phone = q("[data-phone]");
     const halo = q("[data-halo]");
     const slots = qa("[data-slot]");
-    const cloud = qa("[data-cloud-card]");
-    const whatStick = scenes.what?.querySelector<HTMLElement>("[data-stick]") ?? null;
-    const whatWords = scenes.what ? qa("[data-w]", scenes.what) : [];
-    const whatBody = scenes.what ? q("[data-body]", scenes.what) : null;
-    // Chapters
+
     const track = q("[data-track]");
     const panels = qa("[data-panel]");
+    const visEls = qa("[data-vis]");
     const dots = qa("[data-dot]");
-    // Steps
-    const stepWords = scenes.steps ? qa("[data-w]", scenes.steps) : [];
+
     const stepCards = qa("[data-step]");
+    const thumbs = qa("[data-thumb]");
     const rail = q("[data-rail]");
-    const drift = qa("[data-drift]");
-    // End
-    const params = new URLSearchParams(window.location.search);
-    const ending: Ending = params.get("end") === "b" ? "one" : "wall";
-    const wallLayer = q("[data-end-wall]");
-    const wallCards = qa("[data-wall-card]");
-    const oneLayer = q("[data-end-one]");
-    const onePost = q("[data-one-post]");
-    if (wallLayer) wallLayer.style.display = ending === "wall" ? "block" : "none";
-    if (oneLayer) oneLayer.style.display = ending === "one" ? "block" : "none";
-    const endWords = scenes.end ? qa("[data-w]", scenes.end) : [];
+
+    const endIcon = q("[data-end-icon]");
     const endSub = q("[data-end-sub]");
     const endApp = q("[data-end-app]");
     const cta = q("[data-cta]");
@@ -306,21 +331,76 @@ export function MotionHome() {
     };
     if (finePointer && !reduce) window.addEventListener("pointermove", onMove);
 
-    /** Grid slot (centre offset and size) for each card of the wall ending. */
-    const wallSlot = (i: number, W: number, H: number) => {
-      const mobile = W <= 760;
-      const cols = mobile ? 3 : 4;
-      const rows = Math.ceil(WALL_COUNT / cols);
-      const gap = mobile ? 8 : 14;
-      const cw = Math.min((W * 0.94 - gap * (cols - 1)) / cols, ((H * 0.92 - gap * (rows - 1)) / rows) * 0.8, 260);
-      const ch = cw * 1.25;
-      const col = i % cols;
-      const row = Math.floor(i / cols);
+    /** Scene clock: 0 when the scene's top enters at the bottom, 1 when its sticky part ends. */
+    const clockOf = (el: HTMLElement | null) => {
+      if (!el) return -1;
+      const r = el.getBoundingClientRect();
+      return (window.innerHeight - r.top) / (r.height || 1);
+    };
+
+    /* ----- formations: where every actor is meant to be in each scene ----- */
+    const flightW = (W: number) => clamp(W * 0.17, 130, 230);
+
+    const introActor = (i: number, p: number, W: number, H: number): Actor => {
+      const c = FLIGHT[i];
+      const z = c.z - (1 - p) * 6000;
+      const show = ease(win(p, 0.1, 0.26));
+      const fog = clamp((z + 6600) / 1600, 0, 1);
+      const grey = ease(bell(p, 0.6, 0.1) * 1.6);
+      const lit = ease(win(p, 0.74, 0.96));
       return {
-        x: (col - (cols - 1) / 2) * (cw + gap),
-        y: (row - (rows - 1) / 2) * (ch + gap),
-        w: cw,
+        x: c.x * W * 0.5 + px * z * -0.02,
+        y: c.y * H * 0.5 + py * z * -0.02,
+        z,
+        w: flightW(W),
+        o: show * fog,
+        b: Math.min(8, Math.abs(z + 900) / 380),
+        br: lerp(0.9, 0.35, grey) + lit * 0.2,
+        g: grey,
+        clip: 0,
       };
+    };
+    const backdropActor = (i: number, W: number, H: number, drift = 0, o = 0.42): Actor => {
+      const c = BACKDROP[i];
+      const z = c.z + drift;
+      return {
+        x: c.x * W * 0.5 + px * z * -0.02,
+        y: c.y * H * 0.5 + py * z * -0.02,
+        z,
+        w: flightW(W),
+        o,
+        b: Math.min(10, Math.abs(z + 600) / 240),
+        br: 0.55,
+        g: 0,
+        clip: 0,
+      };
+    };
+    const whatTarget = (i: number, W: number, H: number): Actor => {
+      const slot = SLOT_ACTORS.indexOf(i);
+      if (slot < 0) return backdropActor(i, W, H);
+      const a = anchor(slots[slot], W, H);
+      return { x: a.x, y: a.y, z: 0, w: a.w, o: 1, b: 0, br: 1, g: 0, clip: 0 };
+    };
+    const chapterLocal = (p: number, idx: number) => {
+      const n = panels.length;
+      return reduce ? 1 : clamp(p * (n - 1) - idx + 0.55, 0, 1.1) / 1.1;
+    };
+    const chaptersTarget = (i: number, p: number, W: number, H: number): Actor => {
+      const ci = Math.floor(i / 3);
+      const box = anchor(visEls[ci], W, H);
+      return stackActor(CHAPTERS[ci].k, i % 3, chapterLocal(p, ci), box);
+    };
+    const stepsTarget = (i: number, p: number, W: number, H: number): Actor => {
+      const si = STEP_ACTORS.indexOf(i);
+      if (si < 0) return backdropActor(i, W, H, p * 700, 0.38);
+      const a = anchor(thumbs[si], W, H);
+      const card = stepCards[si];
+      const shown = reduce ? 1 : card ? parseFloat(card.style.opacity || "0") || 0 : 1;
+      return { x: a.x, y: a.y, z: 0, w: a.w, o: shown, b: (1 - shown) * 10, br: 1, g: 0, clip: 0 };
+    };
+    const endTarget = (W: number, H: number): Actor => {
+      const a = anchor(endIcon, W, H);
+      return { x: a.x, y: a.y, z: 0, w: a.w * 0.8, o: 1, b: 0, br: 1, g: 0, clip: 0 };
     };
 
     const visible = (el: HTMLElement | null) => {
@@ -328,6 +408,7 @@ export function MotionHome() {
       const r = el.getBoundingClientRect();
       return r.bottom > 0 && r.top < window.innerHeight;
     };
+    const prog = (el: HTMLElement | null) => (el ? (reduce ? 1 : sceneProgress(el)) : 0);
 
     let raf = 0;
     let lastClock = "";
@@ -337,13 +418,14 @@ export function MotionHome() {
       const W = window.innerWidth;
       const H = window.innerHeight;
 
-      /* ---------- intro: letters fly apart, posts fly past ---------- */
-      if (visible(scenes.intro)) {
-        const p = reduce ? 0.13 : sceneProgress(scenes.intro!);
+      /* ---------- scene text and props ---------- */
+      const pIntro = scenes.intro ? sceneProgress(scenes.intro) : 0;
+      if (scenes.intro && visible(scenes.intro)) {
+        const p = reduce ? 0.3 : pIntro;
         const fly = ease(win(p, 0.1, 0.24));
         if (wm) {
-          const tilt = 1 - fly;
-          wm.style.transform = `translate3d(${(px * 10 * tilt).toFixed(1)}px,${(py * 8 * tilt).toFixed(1)}px,0)`;
+          const still = 1 - fly;
+          wm.style.transform = `translate3d(${(px * 10 * still).toFixed(1)}px,${(py * 8 * still).toFixed(1)}px,0)`;
           wm.style.opacity = (1 - ease(win(p, 0.18, 0.25))).toFixed(3);
         }
         letters.forEach((l, i) => {
@@ -352,141 +434,68 @@ export function MotionHome() {
         });
         if (sub) settle(sub, 1, reduce ? 0 : win(p, 0.06, 0.12));
         if (hint) hint.style.opacity = (1 - win(p, 0, 0.04)).toFixed(3);
-
-        // Posts fly past flat, facing the screen, with depth blur
-        const show = ease(win(p, 0.1, 0.26));
-        const cam = p * 7600;
-        const grey = ease(bell(p, 0.6, 0.1) * 1.6);
-        const lit = ease(win(p, 0.74, 0.96));
-        const sx = W * 0.5;
-        const sy = H * 0.5;
-        flight.forEach((el, i) => {
-          const c = FLIGHT[i];
-          let z = c.z + cam;
-          z = (((z + FLIGHT_LENGTH - 600) % FLIGHT_LENGTH) + FLIGHT_LENGTH) % FLIGHT_LENGTH - FLIGHT_LENGTH + 600;
-          const fog = clamp((z + FLIGHT_LENGTH) / 1600, 0, 1) * clamp((600 - z) / 350, 0, 1);
-          const op = show * fog;
-          el.style.opacity = op.toFixed(3);
-          if (op <= 0) return;
-          el.style.transform = `translate(-50%,-50%) translate3d(${(c.x * sx + px * z * -0.02).toFixed(1)}px,${(c.y * sy + py * z * -0.02).toFixed(1)}px,${z.toFixed(1)}px)`;
-          const depthBlur = Math.round(Math.min(8, Math.abs(z + 900) / 380) * 2) / 2;
-          el.style.filter = `blur(${depthBlur}px) grayscale(${grey.toFixed(2)}) brightness(${(lerp(0.9, 0.35, grey) + lit * 0.2).toFixed(2)})`;
-        });
-        if (tint) tint.style.opacity = lit.toFixed(3);
-
+        if (tint) tint.style.opacity = (ease(win(p, 0.74, 0.96)) * (1 - ease(win(p, 0.97, 1)))).toFixed(3);
         const centers = [0.38, 0.6, 0.83];
         const w = 0.09;
         filmLines.forEach((line, i) => {
           const c = centers[i];
-          settle(line, win(p, c - w, c - w * 0.3), i === filmLines.length - 1 ? win(p, 0.95, 1) : win(p, c + w * 0.35, c + w));
+          settle(line, win(p, c - w, c - w * 0.3), i === filmLines.length - 1 ? win(p, 0.94, 1) : win(p, c + w * 0.35, c + w));
         });
       }
 
-      /* ---------- what: phone rises, photos assemble into it ---------- */
-      if (visible(scenes.what)) {
-        const p = reduce ? 1 : sceneProgress(scenes.what!);
-        const rise = ease(win(p, 0, 0.45));
+      if (scenes.what && visible(scenes.what)) {
+        const p = prog(scenes.what);
+        const rise = ease(win(p, 0, 0.4));
         if (phone) {
-          phone.style.transform = `perspective(1000px) translate3d(${(px * 8).toFixed(1)}px,calc(${((1 - rise) * 45).toFixed(2)}vh + ${(py * 6).toFixed(1)}px),${(-(1 - rise) * 400).toFixed(1)}px)`;
+          phone.style.transform = `perspective(1000px) translate3d(${(px * 8).toFixed(1)}px,calc(${((1 - rise) * 40).toFixed(2)}vh + ${(py * 6).toFixed(1)}px),${(-(1 - rise) * 380).toFixed(1)}px)`;
           phone.style.opacity = ease(win(p, 0, 0.2)).toFixed(3);
         }
         if (halo) halo.style.opacity = rise.toFixed(3);
-        const stickRect = whatStick?.getBoundingClientRect();
-        const cx = stickRect ? stickRect.left + stickRect.width / 2 : W / 2;
-        const cy = stickRect ? stickRect.top + stickRect.height / 2 : H / 2;
-        const gather = win(p, 0.12, 0.7);
-        cloud.forEach((el, i) => {
-          const c = CLOUD[i];
-          const slot = slots[i];
-          if (!slot) return;
-          const sr = slot.getBoundingClientRect();
-          const d = ease(win(gather, i * 0.05, 0.75 + i * 0.05));
-          el.style.width = `${sr.width}px`;
-          el.style.opacity = "1";
-          el.style.transform = `translate(-50%,-50%) translate3d(${lerp(c.x * W * 0.5, sr.left + sr.width / 2 - cx, d).toFixed(1)}px,${lerp(c.y * H * 0.5, sr.top + sr.height / 2 - cy, d).toFixed(1)}px,${lerp(c.z, 0, d).toFixed(1)}px) scale(${lerp(2.2, 1, d).toFixed(4)})`;
-          const b = (1 - d) * 6;
-          el.style.filter = b > 0.2 ? `blur(${b.toFixed(1)}px)` : "none";
-        });
-        settleWords(whatWords, reduce ? 1 : win(p, 0.05, 0.42));
-        if (whatBody) settle(whatBody, reduce ? 1 : win(p, 0.35, 0.55));
+        settleWords(qa("[data-w]", scenes.what), win(p, 0.05, 0.42));
+        qa("[data-body]", scenes.what).forEach((b) => settle(b, win(p, 0.35, 0.55)));
       }
 
-      /* ---------- chapters: slide sideways, card stacks act each one out ---------- */
-      if (visible(scenes.chapters)) {
-        const p = sceneProgress(scenes.chapters!);
+      const pCh = prog(scenes.chapters);
+      if (scenes.chapters && visible(scenes.chapters)) {
         const n = panels.length;
-        if (track) track.style.transform = `translate3d(${(-p * (n - 1) * W).toFixed(1)}px,0,0)`;
-        const current = Math.round(p * (n - 1));
+        if (track) track.style.transform = `translate3d(${(-pCh * (n - 1) * W).toFixed(1)}px,0,0)`;
+        const current = Math.round(pCh * (n - 1));
         dots.forEach((d, i) => d.setAttribute("data-on", String(i === current)));
         panels.forEach((pn, i) => {
-          const lp = reduce ? 1 : clamp(p * (n - 1) - i + 0.55, 0, 1.1) / 1.1;
+          const lp = chapterLocal(pCh, i);
           settleWords(qa("[data-w]", pn), win(lp, 0.05, 0.4));
-          const body = q("[data-body]", pn);
-          if (body) settle(body, win(lp, 0.3, 0.5));
-          const v = q("[data-vis]", pn);
+          qa("[data-body]", pn).forEach((b, k) => settle(b, win(lp, 0.3 + k * 0.08, 0.5 + k * 0.08)));
+          const v = visEls[i];
           if (v) {
             const inn = ease(win(lp, 0, 0.4));
-            v.style.transform = `perspective(1000px) translate3d(${((1 - inn) * 80 + px * 8).toFixed(1)}px,${(py * 6).toFixed(1)}px,${(-(1 - inn) * 260).toFixed(1)}px)`;
-            drawStack(v, lp);
+            v.style.transform = `translate3d(${((1 - inn) * 60 + px * 8).toFixed(1)}px,${(py * 6).toFixed(1)}px,0)`;
+            drawOverlay(v, lp);
           }
         });
       }
 
-      /* ---------- how you get in: cards arrive from depth, rail draws ---------- */
-      if (visible(scenes.steps)) {
-        const p = reduce ? 1 : sceneProgress(scenes.steps!);
-        settleWords(stepWords, win(p, 0, 0.25));
-        stepCards.forEach((c, i) => settle(c, win(p, 0.2 + i * 0.17, 0.4 + i * 0.17)));
+      const pSteps = prog(scenes.steps);
+      if (scenes.steps && visible(scenes.steps)) {
+        settleWords(qa("[data-w]", scenes.steps), win(pSteps, 0, 0.25));
+        stepCards.forEach((c, i) => settle(c, win(pSteps, 0.2 + i * 0.17, 0.4 + i * 0.17)));
         if (rail) {
-          const r = ease(win(p, 0.25, 0.8)).toFixed(4);
+          const r = ease(win(pSteps, 0.25, 0.8)).toFixed(4);
           rail.style.transform = W <= 760 ? `scaleY(${r})` : `scaleX(${r})`;
         }
-        const cam = p * 900;
-        drift.forEach((el, i) => {
-          const c = DRIFT[i];
-          const z = c.z + cam;
-          el.style.opacity = (0.55 * clamp((z + 3200) / 900, 0, 1)).toFixed(3);
-          el.style.transform = `translate(-50%,-50%) translate3d(${(c.x * W * 0.55 + px * z * -0.02).toFixed(1)}px,${(c.y * H * 0.5 + py * z * -0.02).toFixed(1)}px,${z.toFixed(1)}px)`;
-          el.style.filter = `blur(${Math.min(10, Math.abs(z + 600) / 240).toFixed(1)}px)`;
-        });
       }
 
-      /* ---------- end: posts arrive one last time, then the app links ---------- */
-      let endP = 0;
-      if (visible(scenes.end)) {
-        endP = reduce ? 1 : sceneProgress(scenes.end!);
-        if (ending === "wall") {
-          // Posts fly in flat from depth and settle into a wall, then dim behind the headline
-          const dim = ease(win(endP, 0.42, 0.6));
-          wallCards.forEach((el, i) => {
-            const c = WALL[i];
-            const slot = wallSlot(i, W, H);
-            const d = ease(win(endP, c.delay * 0.5, c.delay * 0.5 + 0.38));
-            el.style.width = `${slot.w.toFixed(1)}px`;
-            el.style.opacity = ease(win(endP, c.delay * 0.5, c.delay * 0.5 + 0.12)).toFixed(3);
-            el.style.transform = `translate(-50%,-50%) translate3d(${lerp(c.x * W * 0.5, slot.x, d).toFixed(1)}px,${lerp(c.y * H * 0.5, slot.y, d).toFixed(1)}px,${lerp(c.z, 0, d).toFixed(1)}px)`;
-            const b = (1 - d) * 8;
-            el.style.filter = `${b > 0.2 ? `blur(${b.toFixed(1)}px) ` : ""}brightness(${lerp(1, 0.28, dim).toFixed(3)})`;
-          });
-        } else if (onePost) {
-          // One post flies in from far away and grows until it fills the screen
-          const g = ease(win(endP, 0, 0.42));
-          const dim = ease(win(endP, 0.38, 0.55));
-          // Clip (not stretch) from a small card to full screen, so the photo never distorts
-          const small = Math.min(W, H) * 0.32;
-          const ix = ((W - small) / 2) * (1 - g);
-          const iy = ((H - small * 1.25) / 2) * (1 - g);
-          const arrive = ease(win(endP, 0, 0.14));
-          onePost.style.opacity = arrive.toFixed(3);
-          onePost.style.transform = `translate3d(${(px * 8 * (1 - g)).toFixed(1)}px,${(py * 8 * (1 - g)).toFixed(1)}px,0) scale(${lerp(0.55, 1, arrive).toFixed(4)})`;
-          onePost.style.clipPath = `inset(${iy.toFixed(1)}px ${ix.toFixed(1)}px ${iy.toFixed(1)}px ${ix.toFixed(1)}px round ${lerp(22, 0, g).toFixed(1)}px)`;
-          const b = (1 - ease(win(endP, 0, 0.2))) * 10;
-          onePost.style.filter = `${b > 0.2 ? `blur(${b.toFixed(1)}px) ` : ""}brightness(${lerp(1, 0.32, dim).toFixed(3)})`;
+      let pEnd = 0;
+      if (scenes.end && visible(scenes.end)) {
+        pEnd = prog(scenes.end);
+        if (endIcon) {
+          const a = ease(win(pEnd, 0.32, 0.46));
+          endIcon.style.opacity = a.toFixed(3);
+          endIcon.style.transform = `scale(${lerp(0.6, 1, a).toFixed(4)})`;
         }
-        settleWords(endWords, win(endP, 0.45, 0.68));
-        if (endSub) settle(endSub, win(endP, 0.62, 0.74));
+        settleWords(qa("[data-w]", scenes.end), win(pEnd, 0.42, 0.62));
+        if (endSub) settle(endSub, win(pEnd, 0.58, 0.7));
         if (endApp) {
-          const a = win(endP, 0.7, 0.82);
+          const a = win(pEnd, 0.66, 0.8);
           settle(endApp, a);
           const live = a > 0.6;
           endApp.style.pointerEvents = live ? "auto" : "none";
@@ -494,10 +503,66 @@ export function MotionHome() {
         }
       }
       if (cta) {
-        const hide = ease(win(endP, 0.55, 0.7));
+        const hide = ease(win(pEnd, 0.5, 0.65));
         cta.style.opacity = (1 - hide).toFixed(3);
         cta.style.pointerEvents = hide > 0.5 ? "none" : "auto";
       }
+
+      /* ---------- the cast: one continuous flight through every scene ---------- */
+      const sceneClock = order.map((id) => clockOf(scenes[id]));
+      let active = -1;
+      for (let k = 0; k < order.length; k++) if (sceneClock[k] >= 0 && sceneClock[k] < 1) active = k;
+      if (active === -1 && sceneClock[0] < 0) active = 0;
+      const activeId: SceneId | null = active >= 0 ? order[active] : null;
+
+      actorEls.forEach((el, i) => {
+        let st: Actor = HIDDEN;
+        const t = active >= 0 ? sceneClock[active] : 0;
+        const done = reduce ? 1 : 0;
+        if (activeId === "intro") {
+          st = introActor(i, pIntro, W, H);
+        } else if (activeId === "what") {
+          const d = done || ease(win(t, 0.1 + i * 0.025, 0.55 + i * 0.025));
+          st = mix(introActor(i, 1, W, H), whatTarget(i, W, H), d);
+        } else if (activeId === "chapters") {
+          const d = done || ease(win(t, 0.005 + i * 0.008, 0.17 + i * 0.008));
+          st = mix(whatTarget(i, W, H), chaptersTarget(i, pCh, W, H), d);
+        } else if (activeId === "steps") {
+          const d = done || ease(win(t, 0.08 + i * 0.02, 0.42 + i * 0.02));
+          st = mix(chaptersTarget(i, 1, W, H), stepsTarget(i, pSteps, W, H), d);
+        } else if (activeId === "end") {
+          const d = done || ease(win(t, 0.12 + i * 0.022, 0.5 + i * 0.022));
+          st = mix(stepsTarget(i, 1, W, H), endTarget(W, H), d);
+          st.o *= 1 - ease(win(d, 0.78, 1)); // fold into the app icon
+        }
+        paint(el, st);
+      });
+
+      // Extra posts only fly past in the opening
+      const showExtras = activeId === "intro" && !reduce;
+      extraEls.forEach((el, i) => {
+        if (!showExtras) {
+          el.style.opacity = "0";
+          return;
+        }
+        const c = EXTRA_FLIGHT[i];
+        let z = c.z + pIntro * 7600;
+        z = ((((z + EXTRA_LENGTH - 600) % EXTRA_LENGTH) + EXTRA_LENGTH) % EXTRA_LENGTH) - EXTRA_LENGTH + 600;
+        const fog = clamp((z + EXTRA_LENGTH) / 1600, 0, 1) * clamp((600 - z) / 350, 0, 1);
+        const grey = ease(bell(pIntro, 0.6, 0.1) * 1.6);
+        const lit = ease(win(pIntro, 0.74, 0.96));
+        paint(el, {
+          x: c.x * W * 0.5 + px * z * -0.02,
+          y: c.y * H * 0.5 + py * z * -0.02,
+          z,
+          w: flightW(W),
+          o: ease(win(pIntro, 0.1, 0.26)) * fog * (1 - ease(win(pIntro, 0.86, 0.97))),
+          b: Math.min(8, Math.abs(z + 900) / 380),
+          br: lerp(0.9, 0.35, grey) + lit * 0.2,
+          g: grey,
+          clip: 0,
+        });
+      });
 
       const now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
       if (now !== lastClock) {
@@ -529,18 +594,24 @@ export function MotionHome() {
         Get the app
       </Link>
 
+      {/* The cast: real posts that travel through every scene */}
+      <div className={s.actors} aria-hidden>
+        {EXTRAS.map((src, i) => (
+          <div key={`x${i}`} className={s.actor} data-extra>
+            <img src={src} alt="" decoding="async" />
+          </div>
+        ))}
+        {ACTORS.map((src, i) => (
+          <div key={`a${i}`} className={s.actor} data-actor>
+            <img src={src} alt="" decoding="async" />
+          </div>
+        ))}
+      </div>
+
       <main>
-        {/* 1. Hero + film: letters fly apart, real posts fly past facing the screen */}
+        {/* 1. Hero + film: letters fly apart, posts fly in facing the screen */}
         <section className={s.scene} style={{ height: "620vh" }} data-scene="intro">
           <div className={s.stick}>
-            <div className={s.glow} />
-            <div className={s.field}>
-              {FLIGHT.map((_, i) => (
-                <div key={i} className={s.card} data-flight-card>
-                  <img src={photo(i)} alt="" decoding="async" />
-                </div>
-              ))}
-            </div>
             <div className={s.tint} data-tint />
             <div className={s.vignette} />
             <div className={s.center}>
@@ -571,11 +642,11 @@ export function MotionHome() {
           </div>
         </section>
 
-        {/* 2. What it is: phone rises, posts assemble into its feed */}
+        {/* 2. What it is: the same posts land in the phone's feed */}
         <section className={s.scene} style={{ height: "280vh" }} data-scene="what">
-          <div className={s.stick} data-stick>
+          <div className={s.stick}>
             <div className={s.split}>
-              <div>
+              <div className={s.copy}>
                 <h2 className={`font-display ${s.h2}`}>
                   <Words text={WHAT.title} />
                 </h2>
@@ -587,40 +658,37 @@ export function MotionHome() {
                 <div className={s.scr}>
                   <span className={s.notch} />
                   <span className={`font-display ${s.scrTitle}`}>Discover</span>
-                  {CLOUD.map((_, i) => (
-                    <div key={i} className={s.slot} data-slot />
+                  {SLOT_ACTORS.map((a) => (
+                    <div key={a} className={s.slot} data-slot />
                   ))}
                 </div>
                 <div className={s.halo} data-halo />
               </div>
             </div>
-            <div className={s.cloud}>
-              {CLOUD.map((_, i) => (
-                <div key={i} className={s.card} data-cloud-card>
-                  <img src={photo(i)} alt="" decoding="async" />
-                </div>
-              ))}
-            </div>
           </div>
         </section>
 
-        {/* 3. Chapters: slide sideways while scrolling down */}
-        <section className={s.scene} style={{ height: "520vh" }} data-scene="chapters">
+        {/* 3. Chapters: the posts leave the phone and become each chapter's stack */}
+        <section className={s.scene} style={{ height: "560vh" }} data-scene="chapters">
           <div className={s.stick}>
-            <div className={s.glow} style={{ opacity: 0.6 }} />
             <div className={s.track} data-track>
               {CHAPTERS.map((c) => (
                 <div key={c.k} className={s.panel} data-panel>
                   <div className={s.split}>
-                    <div>
+                    <div className={s.copy}>
                       <h2 className={`font-display ${s.h2}`}>
                         <Words text={c.title} />
                       </h2>
                       <p className={s.p} data-body>
                         {c.body}
                       </p>
+                      {c.note ? (
+                        <p className={s.note} data-body>
+                          {c.note}
+                        </p>
+                      ) : null}
                     </div>
-                    <CardStack c={c} />
+                    <StackOverlay c={c} />
                   </div>
                 </div>
               ))}
@@ -633,16 +701,9 @@ export function MotionHome() {
           </div>
         </section>
 
-        {/* 4. How you get in */}
-        <section className={s.scene} style={{ height: "240vh" }} data-scene="steps">
+        {/* 4. How you get in: three of the posts settle beside the steps */}
+        <section className={s.scene} style={{ height: "260vh" }} data-scene="steps">
           <div className={s.stick}>
-            <div className={s.field}>
-              {DRIFT.map((_, i) => (
-                <div key={i} className={s.card} data-drift>
-                  <img src={photo(i + 3)} alt="" decoding="async" />
-                </div>
-              ))}
-            </div>
             <div className={s.stepsWrap}>
               <h2 className={`font-display ${s.h2}`}>
                 <Words text="How you get in" />
@@ -650,9 +711,12 @@ export function MotionHome() {
               <div className={s.steps}>
                 <div className={s.rail} data-rail />
                 {STEPS.map((st) => (
-                  <div key={st.t} className={s.step} data-step>
-                    <h3 className="font-display">{st.t}</h3>
-                    <p>{st.b}</p>
+                  <div key={st.t} className={s.stepRow}>
+                    <div className={s.thumb} data-thumb />
+                    <div className={s.step} data-step>
+                      <h3 className="font-display">{st.t}</h3>
+                      <p>{st.b}</p>
+                    </div>
                   </div>
                 ))}
               </div>
@@ -660,23 +724,13 @@ export function MotionHome() {
           </div>
         </section>
 
-        {/* 5. End: posts arrive one last time, then the app links (two options: ?end=b) */}
+        {/* 5. End: every post folds into the app icon, then the app links */}
         <section ref={endRef} className={s.scene} style={{ height: "300vh" }} data-scene="end">
           <div className={s.stick}>
-            <div className={s.field} data-end-wall>
-              {WALL.map((_, i) => (
-                <div key={i} className={s.card} data-wall-card>
-                  <img src={photo(i)} alt="" decoding="async" />
-                </div>
-              ))}
-            </div>
-            <div className={s.oneLayer} data-end-one style={{ display: "none" }}>
-              <div className={s.onePost} data-one-post>
-                <img src={photo(5)} alt="" decoding="async" />
-              </div>
-            </div>
-            <div className={s.vignette} />
             <div className={s.endCopy}>
+              <div className={s.endIcon} data-end-icon>
+                <BrandMark size={84} src="/icon2-inverted.png" invert={false} />
+              </div>
               <h2 className={`font-display ${s.h2}`}>
                 <Words text="Ready to join the real world?" />
               </h2>
