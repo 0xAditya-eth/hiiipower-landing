@@ -317,7 +317,7 @@ function StackOverlay({ c }: { c: (typeof CHAPTERS)[number] }) {
 /** A pop in: small and blurred to full size. */
 function pop(el: HTMLElement | null, t: number, base = "") {
   if (!el) return;
-  const e = ease(clamp(t));
+  const e = ease(clamp(t, 0, 1));
   const over = Math.sin(e * Math.PI) * 0.08; // a little overshoot
   el.style.opacity = e.toFixed(3);
   el.style.transform = `${base} scale(${(0.7 + 0.3 * e + over).toFixed(4)})`;
