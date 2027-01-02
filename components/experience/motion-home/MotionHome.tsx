@@ -6,6 +6,7 @@ import Link from "next/link";
 import s from "./motion-home.module.css";
 import { bell, clamp, ease, lerp, sceneProgress, seeded, settle, settleWords, win } from "./motion";
 import { SiteMenu } from "@/components/experience/site-menu";
+import { PeopleStage, PowerStage } from "@/components/experience/immersion/pillar-stage";
 import { BrandMark } from "@/components/experience/brand-mark";
 import { GetAppBlock } from "@/components/experience/get-app-block";
 import { CompanyFooterLine } from "@/components/experience/company-footer-line";
@@ -157,8 +158,9 @@ const END_SPOTS = (() => {
   return spots;
 })();
 
-type Actor = { x: number; y: number; z: number; w: number; o: number; b: number; br: number; g: number; clip: number };
-const HIDDEN: Actor = { x: 0, y: 0, z: -3000, w: BASE_W, o: 0, b: 0, br: 1, g: 0, clip: 0 };
+/** cx / cy crop the card from the sides / top and bottom (0..0.5 of its size), so it can fill any slot without stretching. */
+type Actor = { x: number; y: number; z: number; w: number; o: number; b: number; br: number; g: number; cx: number; cy: number };
+const HIDDEN: Actor = { x: 0, y: 0, z: -3000, w: BASE_W, o: 0, b: 0, br: 1, g: 0, cx: 0, cy: 0 };
 
 function mix(a: Actor, b: Actor, t: number): Actor {
   return {
@@ -170,7 +172,8 @@ function mix(a: Actor, b: Actor, t: number): Actor {
     b: lerp(a.b, b.b, t),
     br: lerp(a.br, b.br, t),
     g: lerp(a.g, b.g, t),
-    clip: lerp(a.clip, b.clip, t),
+    cx: lerp(a.cx, b.cx, t),
+    cy: lerp(a.cy, b.cy, t),
   };
 }
 
@@ -185,8 +188,8 @@ function paint(el: HTMLElement, a: Actor) {
   if (Math.abs(a.br - 1) > 0.01) f.push(`brightness(${a.br.toFixed(3)})`);
   el.style.filter = f.length ? f.join(" ") : "none";
   el.style.clipPath =
-    a.clip > 0.001
-      ? `inset(${(a.clip * 33).toFixed(2)}% ${(a.clip * 3).toFixed(2)}% ${(a.clip * 33).toFixed(2)}% ${(a.clip * 3).toFixed(2)}% round 18px)`
+    a.cx > 0.001 || a.cy > 0.001
+      ? `inset(${(a.cy * 100).toFixed(2)}% ${(a.cx * 100).toFixed(2)}% ${(a.cy * 100).toFixed(2)}% ${(a.cx * 100).toFixed(2)}% round ${(18 / Math.max(0.2, a.w / BASE_W) * Math.min(1, a.w / BASE_W)).toFixed(1)}px)`
       : "none";
 }
 
@@ -195,6 +198,24 @@ function anchor(el: Element | null | undefined, W: number, H: number) {
   if (!el) return { x: 0, y: 0, w: 0, h: 0 };
   const r = el.getBoundingClientRect();
   return { x: r.left + r.width / 2 - W / 2, y: r.top + r.height / 2 - H / 2, w: r.width, h: r.height };
+}
+
+/** Resting points (in vh from the top of each scene) that the page snaps to, one per swipe. */
+const SNAPS: Record<string, number[]> = {
+  intro: [0, 135, 198, 312, 432],
+  what: [46],
+  chapters: [61, 190, 318, 447],
+  steps: [121],
+  end: [65, 200],
+};
+function Snaps({ id }: { id: string }) {
+  return (
+    <>
+      {SNAPS[id].map((top) => (
+        <i key={top} className={s.snap} style={{ top: `${top}vh` }} aria-hidden />
+      ))}
+    </>
+  );
 }
 
 function Words({ text }: { text: string }) {
@@ -225,9 +246,8 @@ function StackOverlay({ c }: { c: (typeof CHAPTERS)[number] }) {
         ) : null}
         {c.k === "now" ? (
           <>
-            <div className={s.flash} data-flash />
-            <span className={s.tag} data-clock>
-              Now
+            <span className={`${s.tag} ${s.live}`} data-clock>
+              Live
             </span>
           </>
         ) : null}
@@ -271,8 +291,6 @@ function drawOverlay(v: HTMLElement, t: number) {
     if (chip) chip.style.opacity = win(t, 0.68, 0.76).toFixed(3);
   }
   if (k === "now") {
-    const flash = v.querySelector<HTMLElement>("[data-flash]");
-    if (flash) flash.style.opacity = (bell(t, 0.5, 0.05) * 0.95).toFixed(3);
     const clock = v.querySelector<HTMLElement>("[data-clock]");
     if (clock) clock.style.opacity = win(t, 0.52, 0.6).toFixed(3);
   }
@@ -292,7 +310,8 @@ function stackActor(k: ChapterKind, j: number, t: number, box: { x: number; y: n
   let o = 1;
   let b = j * 1.2 * (1 - fan);
   let sc = 1;
-  let clip = 0;
+  let cx = 0;
+  let cy = 0;
   if (k === "own" && j === 0) {
     const d = ease(win(t, 0.58, 0.78)); // delete: the top post lifts off and dissolves
     o = 1 - d;
@@ -300,20 +319,34 @@ function stackActor(k: ChapterKind, j: number, t: number, box: { x: number; y: n
     sc = lerp(1, 1.18, d);
     y -= d * 30;
   }
+  if (k === "now" && j === 0) {
+    const f = ease(win(t, 0.3, 0.55)); // the live photo comes into focus
+    b = Math.max(b, (1 - f) * 7);
+    sc = lerp(1.06, 1, f);
+  }
   if (k === "order") {
     const e = ease(win(t, 0.1, 0.6)); // the pile sorts itself into a timeline
     x = lerp(x, 0, e);
     y = lerp(y, (j - 1) * 128, e);
     z = lerp(z, 0, e);
     b = lerp(b, 0, e);
-    clip = e;
+    cy = e * 0.33;
+    cx = e * 0.03;
   }
   const cw = Math.min(box.w * 0.86, box.h * 0.8);
-  return { x: box.x + x, y: box.y + y, z, w: cw * sc, o, b, br: 1, g: 0, clip };
+  return { x: box.x + x, y: box.y + y, z, w: cw * sc, o, b, br: 1, g: 0, cx, cy };
 }
+
+/** Preview B (?v=b) shows the live site's own designs for the data and bots chapters. */
+const STAGE_KINDS: ChapterKind[] = ["own", "human"];
 
 export function MotionHome() {
   const rootRef = React.useRef<HTMLDivElement>(null);
+  const [variant, setVariant] = React.useState<"a" | "b">("a");
+  React.useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("v") === "b") setVariant("b");
+  }, []);
+  const showsStage = (k: ChapterKind) => variant === "b" && STAGE_KINDS.includes(k);
   const endRef = React.useRef<HTMLElement>(null);
 
   const scrollToEnd = React.useCallback(() => {
@@ -359,7 +392,6 @@ export function MotionHome() {
 
     const track = q("[data-track]");
     const panels = qa("[data-panel]");
-    const visEls = qa("[data-vis]");
     const dots = qa("[data-dot]");
 
     const stepCards = qa("[data-step]");
@@ -380,6 +412,8 @@ export function MotionHome() {
       ty = (e.clientY / window.innerHeight) * 2 - 1;
     };
     if (finePointer && !reduce) window.addEventListener("pointermove", onMove);
+    // One swipe, one step: the page snaps to the resting point of each part
+    document.documentElement.style.scrollSnapType = "y mandatory";
 
     /** Scene clock: 0 when the scene's top enters at the bottom, 1 when its sticky part ends. */
     const clockOf = (el: HTMLElement | null) => {
@@ -407,7 +441,8 @@ export function MotionHome() {
         b: Math.min(8, Math.abs(z + 900) / 380),
         br: lerp(0.9, 0.35, grey) + lit * 0.2,
         g: grey,
-        clip: 0,
+        cx: 0,
+        cy: 0,
       };
     };
     const backdropActor = (i: number, W: number, H: number, drift = 0, o = 0.42): Actor => {
@@ -422,23 +457,43 @@ export function MotionHome() {
         b: Math.min(10, Math.abs(z + 600) / 240),
         br: 0.55,
         g: 0,
-        clip: 0,
+        cx: 0,
+        cy: 0,
       };
     };
     const whatTarget = (i: number, W: number, H: number): Actor => {
       const slot = SLOT_ACTORS.indexOf(i);
       if (slot < 0) return backdropActor(i, W, H);
       const a = anchor(slots[slot], W, H);
-      return { x: a.x, y: a.y, z: 0, w: a.w, o: 1, b: 0, br: 1, g: 0, clip: 0 };
+      // Fill the slot edge to edge: size the card to cover it, then crop the overflow
+      const tall = a.h / Math.max(1, a.w) > 1.25;
+      const w = tall ? a.h / 1.25 : a.w;
+      const cx = tall ? (w - a.w) / (2 * w) : 0;
+      const cy = tall ? 0 : (w * 1.25 - a.h) / (2 * w * 1.25);
+      return { x: a.x, y: a.y, z: 0, w, o: 1, b: 0, br: 1, g: 0, cx, cy };
     };
-    const chapterLocal = (p: number, idx: number) => {
+    /** Chapter timeline u: 0..n, one unit per chapter, from the scene clock (starts while scrolling in). */
+    const chapterU = (cc: number) => (reduce ? panels.length : clamp((cc - 0.08) / 0.92, 0, 1) * panels.length);
+    const chapterLocal = (cc: number, idx: number) => clamp(chapterU(cc) - idx, 0, 1);
+    /** Track position in panels: slides to the next chapter in the first 30% of its unit, then holds. */
+    const trackPos = (cc: number) => {
       const n = panels.length;
-      return reduce ? 1 : clamp(p * (n - 1) - idx + 0.55, 0, 1.1) / 1.1;
+      const u = chapterU(cc);
+      const i = Math.min(n - 1, Math.floor(u));
+      if (i === 0) return 0;
+      return i - 1 + ease(win(u - i, 0, 0.3));
     };
-    const chaptersTarget = (i: number, p: number, W: number, H: number): Actor => {
+    const chaptersTarget = (i: number, cc: number, W: number, H: number): Actor => {
       const ci = Math.floor(i / 3);
-      const box = anchor(visEls[ci], W, H);
-      return stackActor(CHAPTERS[ci].k, i % 3, chapterLocal(p, ci), box);
+      const k = CHAPTERS[ci].k;
+      if (variant === "b" && STAGE_KINDS.includes(k)) {
+        // This chapter shows the site's own design; its posts wait in the background
+        const sh = anchor(panels[ci], W, H);
+        const bd = backdropActor(i, W, H, 0, 0.35);
+        return { ...bd, x: bd.x + sh.x };
+      }
+      const v = panels[ci]?.querySelector("[data-vis]");
+      return stackActor(k, i % 3, chapterLocal(cc, ci), anchor(v, W, H));
     };
     const stepsTarget = (i: number, p: number, W: number, H: number): Actor => backdropActor(i, W, H, p * 700, 0.4);
     /** End spot k, and how far along its arrival is at scene clock t. */
@@ -453,7 +508,8 @@ export function MotionHome() {
         b: Math.min(9, Math.abs(sp.z + 500) / 220),
         br: 0.5,
         g: 0,
-        clip: 0,
+        cx: 0,
+        cy: 0,
       };
     };
     const endArrival = (k: number, t: number) => {
@@ -521,19 +577,26 @@ export function MotionHome() {
         qa("[data-body]", scenes.what).forEach((b) => settle(b, win(p, 0.32, 0.48)));
       }
 
-      const pCh = prog(scenes.chapters);
+      const pCh = scenes.chapters ? clamp(clockOf(scenes.chapters), 0, 1) : 0;
       if (scenes.chapters && visible(scenes.chapters)) {
         const n = panels.length;
-        if (track) track.style.transform = `translate3d(${(-pCh * (n - 1) * W).toFixed(1)}px,0,0)`;
-        const current = Math.round(pCh * (n - 1));
+        if (track) track.style.transform = `translate3d(${(-trackPos(pCh) * W).toFixed(1)}px,0,0)`;
+        const current = Math.min(n - 1, Math.floor(chapterU(pCh)));
         dots.forEach((d, i) => d.setAttribute("data-on", String(i === current)));
         panels.forEach((pn, i) => {
           const lp = chapterLocal(pCh, i);
           settleWords(qa("[data-w]", pn), win(lp, 0.05, 0.4));
-          qa("[data-body]", pn).forEach((b, k) => settle(b, win(lp, 0.3 + k * 0.08, 0.5 + k * 0.08)));
-          const v = visEls[i];
+          qa("[data-body]", pn).forEach((b) => settle(b, win(lp, 0.12, 0.32)));
+          const stage = pn.querySelector<HTMLElement>("[data-stage]");
+          if (stage) {
+            stage.style.setProperty("--pillar-local", clamp((lp - 0.08) / 0.8, 0, 1).toFixed(4));
+            stage.style.setProperty("--pillar-t", "1");
+            // Arrives the same way as every other element, then the design plays as you scroll
+            settle(stage, win(lp, 0, 0.3));
+          }
+          const v = pn.querySelector<HTMLElement>("[data-vis]");
           if (v) {
-            const inn = ease(win(lp, 0, 0.4));
+            const inn = ease(win(lp, 0, 0.3));
             v.style.transform = `translate3d(${((1 - inn) * 60 + px * 8).toFixed(1)}px,${(py * 6).toFixed(1)}px,0)`;
             drawOverlay(v, lp);
           }
@@ -584,7 +647,7 @@ export function MotionHome() {
         if (activeId === "intro") {
           st = introActor(i, pIntro, W, H);
         } else if (activeId === "what") {
-          const d = done || ease(win(t, i * 0.02, 0.45 + i * 0.02));
+          const d = done || ease(win(t, i * 0.012, 0.38 + i * 0.012));
           st = mix(introActor(i, 1, W, H), whatTarget(i, W, H), d);
         } else if (activeId === "chapters") {
           const d = done || ease(win(t, 0.005 + i * 0.008, 0.17 + i * 0.008));
@@ -605,7 +668,9 @@ export function MotionHome() {
       moreEls.forEach((el, i) => {
         paint(el, atEnd ? endFromFar(ACTORS.length + EXTRAS.length + i, endClock, W, H) : HIDDEN);
       });
-      const showExtras = activeId === "intro" && !reduce;
+      // In the opening they fly past on a loop; as the phone comes up they keep going, past the camera
+      const inWhat = activeId === "what";
+      const showExtras = (activeId === "intro" || inWhat) && !reduce;
       extraEls.forEach((el, i) => {
         if (atEnd) {
           paint(el, endFromFar(ACTORS.length + i, endClock, W, H));
@@ -616,28 +681,31 @@ export function MotionHome() {
           return;
         }
         const c = EXTRA_FLIGHT[i];
-        let z = c.z + pIntro * 7600;
+        const pi = inWhat ? 1 : pIntro;
+        let z = c.z + pi * 7600;
         z = ((((z + EXTRA_LENGTH - 600) % EXTRA_LENGTH) + EXTRA_LENGTH) % EXTRA_LENGTH) - EXTRA_LENGTH + 600;
+        if (inWhat) z += endClock * 4200;
         const fog = clamp((z + EXTRA_LENGTH) / 1600, 0, 1) * clamp((600 - z) / 350, 0, 1);
-        const grey = ease(bell(pIntro, 0.6, 0.1) * 1.6);
-        const lit = ease(win(pIntro, 0.74, 0.96));
+        const grey = ease(bell(pi, 0.6, 0.1) * 1.6);
+        const lit = ease(win(pi, 0.74, 0.96));
         paint(el, {
           x: c.x * W * 0.5 + px * z * -0.02,
           y: c.y * H * 0.5 + py * z * -0.02,
           z,
           w: flightW(W),
-          o: ease(win(pIntro, 0.1, 0.26)) * fog * (1 - ease(win(pIntro, 0.86, 0.97))),
+          o: ease(win(pi, 0.1, 0.26)) * fog,
           b: Math.min(8, Math.abs(z + 900) / 380),
           br: lerp(0.9, 0.35, grey) + lit * 0.2,
           g: grey,
-          clip: 0,
+          cx: 0,
+          cy: 0,
         });
       });
 
       const now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
       if (now !== lastClock) {
         lastClock = now;
-        clocks.forEach((c) => (c.textContent = `Now · ${now}`));
+        clocks.forEach((c) => (c.textContent = `Live · ${now}`));
       }
 
       raf = window.requestAnimationFrame(frame);
@@ -647,8 +715,9 @@ export function MotionHome() {
     return () => {
       window.cancelAnimationFrame(raf);
       window.removeEventListener("pointermove", onMove);
+      document.documentElement.style.scrollSnapType = "";
     };
-  }, []);
+  }, [variant]);
 
   return (
     <div ref={rootRef} className={s.root}>
@@ -686,6 +755,7 @@ export function MotionHome() {
       <main>
         {/* 1. Hero + film: letters fly apart, posts fly in facing the screen */}
         <section className={s.scene} style={{ height: "620vh" }} data-scene="intro">
+          <Snaps id="intro" />
           <div className={s.stick}>
             <div className={s.tint} data-tint />
             <div className={s.vignette} />
@@ -719,6 +789,7 @@ export function MotionHome() {
 
         {/* 2. What it is: the same posts land in the phone's feed */}
         <section className={s.scene} style={{ height: "280vh" }} data-scene="what">
+          <Snaps id="what" />
           <div className={s.stick}>
             <div className={s.split}>
               <div className={s.copy}>
@@ -731,12 +802,14 @@ export function MotionHome() {
               </div>
               <div className={s.phone} data-phone>
                 <div className={s.scr}>
-                  <span className={s.notch} />
                   <span className={`font-display ${s.scrTitle}`}>Discover</span>
                   {SLOT_ACTORS.map((a) => (
                     <div key={a} className={s.slot} data-slot />
                   ))}
                 </div>
+                <div className={s.glare} />
+                <i className={s.btnL} />
+                <i className={s.btnR} />
                 <div className={s.halo} data-halo />
               </div>
             </div>
@@ -745,6 +818,7 @@ export function MotionHome() {
 
         {/* 3. Chapters: the posts leave the phone and become each chapter's stack */}
         <section className={s.scene} style={{ height: "560vh" }} data-scene="chapters">
+          <Snaps id="chapters" />
           <div className={s.stick}>
             <div className={s.track} data-track>
               {CHAPTERS.map((c) => (
@@ -763,7 +837,13 @@ export function MotionHome() {
                         </p>
                       ) : null}
                     </div>
-                    <StackOverlay c={c} />
+                    {showsStage(c.k) ? (
+                      <div className={s.stageHost} data-stage>
+                        {c.k === "own" ? <PowerStage /> : <PeopleStage />}
+                      </div>
+                    ) : (
+                      <StackOverlay c={c} />
+                    )}
                   </div>
                 </div>
               ))}
@@ -778,6 +858,7 @@ export function MotionHome() {
 
         {/* 4. How you get in: the posts drift behind the steps */}
         <section className={s.scene} style={{ height: "260vh" }} data-scene="steps">
+          <Snaps id="steps" />
           <div className={s.stick}>
             <div className={s.stepsWrap}>
               <h2 className={`font-display ${s.h2}`}>
@@ -798,6 +879,7 @@ export function MotionHome() {
 
         {/* 5. End: more and more posts fill in behind the app links */}
         <section ref={endRef} className={s.scene} style={{ height: "300vh" }} data-scene="end">
+          <Snaps id="end" />
           <div className={s.stick}>
             <div className={s.endCopy}>
               <h2 className={`font-display ${s.h2}`}>
@@ -815,6 +897,7 @@ export function MotionHome() {
       </main>
 
       <div className={s.footer}>
+        <i className={s.snapEnd} aria-hidden />
         <CompanyFooterLine />
       </div>
     </div>
