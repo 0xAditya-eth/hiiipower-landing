@@ -6,7 +6,6 @@ import Link from "next/link";
 import s from "./motion-home.module.css";
 import { bell, clamp, ease, lerp, sceneProgress, seeded, settle, settleWords, win } from "./motion";
 import { SiteMenu } from "@/components/experience/site-menu";
-import { PeopleStage, PowerStage } from "@/components/experience/immersion/pillar-stage";
 import { BrandMark } from "@/components/experience/brand-mark";
 import { GetAppBlock } from "@/components/experience/get-app-block";
 import { CompanyFooterLine } from "@/components/experience/company-footer-line";
@@ -23,13 +22,11 @@ const WHAT = {
 };
 
 type ChapterKind = "own" | "human" | "now" | "order";
-const CHAPTERS: { k: ChapterKind; title: string; body: string; note?: string; chip?: string }[] = [
+const CHAPTERS: { k: ChapterKind; title: string; body: string; chip?: string }[] = [
   {
     k: "own",
     title: "You own it. Really.",
     body: "No ads. No data harvesting. Your posts and your data stay yours, to keep or delete any time.",
-    note: "Coming soon: earn from your own data, on your terms.",
-    chip: "Deleted",
   },
   {
     k: "human",
@@ -41,6 +38,7 @@ const CHAPTERS: { k: ChapterKind; title: string; body: string; note?: string; ch
     k: "now",
     title: "Real moments. Taken live.",
     body: "Every photo is taken in the app, in the moment. No filters, no edits, no AI slop.",
+    chip: "Taken live",
   },
   {
     k: "order",
@@ -49,6 +47,10 @@ const CHAPTERS: { k: ChapterKind; title: string; body: string; note?: string; ch
   },
 ];
 const ORDER_TAGS = ["2m ago", "18m ago", "1h ago"];
+/** Accounts that try to get in and bounce off the face check. */
+const REJECTS = ["Bot", "Brand page", "Fake profile"];
+/** A sample offer for the data chapter. The buyer is made up; offers are not live yet. */
+const OFFER = { buyer: "Acme Fitness", what: "your step count from the last 30 days", price: 8 };
 
 const STEPS = [
   { t: "Get an invite.", b: "Someone already on HiiiPower adds you." },
@@ -111,22 +113,39 @@ const END_MORE = [
 
 const BASE_W = 200; // actor width before scaling; aspect 4:5
 
+/** Random spots across the screen (-1..1), kept clear of the middle where the words sit, and not bunched up. */
+function scatter(seed: number, n: number) {
+  const r = seeded(seed);
+  const out: { x: number; y: number }[] = [];
+  for (let guard = 0; out.length < n && guard < 6000; guard++) {
+    const x = r() * 2.2 - 1.1;
+    const y = r() * 2.2 - 1.1;
+    if (Math.hypot(x / 1.05, y / 0.9) < 0.5) continue;
+    if (out.some((o) => Math.hypot(o.x - x, o.y - y) < 0.36)) continue;
+    out.push({ x, y });
+  }
+  while (out.length < n) out.push({ x: r() * 2 - 1, y: r() > 0.5 ? 0.92 : -0.92 });
+  return out;
+}
+
 const FLIGHT = (() => {
   const r = seeded(11);
-  return ACTORS.map((_, i) => {
-    const a = (i / ACTORS.length) * Math.PI * 2 + r() * 0.4;
-    const rad = 0.66 + r() * 0.3;
-    return { x: Math.cos(a) * rad, y: Math.sin(a) * rad, z: -450 - r() * 1900 };
-  });
+  return scatter(12, ACTORS.length).map((pt) => ({
+    ...pt,
+    z: -350 - r() * 2300,
+    s: 0.78 + r() * 0.44, // size
+    d: r(), // when it shows up
+  }));
 })();
 const EXTRA_LENGTH = 6400;
 const EXTRA_FLIGHT = (() => {
   const r = seeded(23);
-  return EXTRAS.map((_, i) => {
-    const a = (i / EXTRAS.length) * Math.PI * 2 * 2 + r() * 0.6;
-    const rad = 0.62 + r() * 0.38;
-    return { x: Math.cos(a) * rad, y: Math.sin(a) * rad, z: -300 - (i / EXTRAS.length) * EXTRA_LENGTH };
-  });
+  const order = EXTRAS.map((_, i) => ({ i, k: r() })).sort((a, b) => a.k - b.k);
+  return scatter(29, EXTRAS.length).map((pt, i) => ({
+    ...pt,
+    z: -300 - ((order[i].i + r() * 0.9) / EXTRAS.length) * EXTRA_LENGTH,
+    s: 0.78 + r() * 0.44,
+  }));
 })();
 /** Resting places away from the middle, far back, for actors not on stage. */
 const BACKDROP = (() => {
@@ -216,24 +235,69 @@ function Words({ text }: { text: string }) {
   );
 }
 
+const CORNERS = ["tl", "tr", "bl", "br"] as const;
+
 /** Overlays that sit on top of a chapter's card stack (the photos themselves are actors). */
 function StackOverlay({ c }: { c: (typeof CHAPTERS)[number] }) {
   return (
     <div className={s.vis} data-vis={c.k}>
       <div className={s.frame}>
         {c.k === "human" ? (
-          <div className={s.faceRing} data-ring>
-            <div className={s.scan} data-scan />
-          </div>
+          <>
+            <div className={s.faceRing} data-ring>
+              <div className={s.scan} data-scan />
+            </div>
+            <svg className={s.ringSvg} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
+              <ellipse cx="50" cy="50" rx="49" ry="49" pathLength={1} data-prog />
+            </svg>
+          </>
         ) : null}
+        {c.k === "human" || c.k === "now"
+          ? CORNERS.map((k) => <i key={k} className={`${s.corner} ${s[k]}`} data-corner={k} />)
+          : null}
         {c.k === "now" ? (
           <>
+            <div className={s.blink} data-blink />
             <span className={`${s.tag} ${s.live}`} data-clock>
               Live
             </span>
           </>
         ) : null}
       </div>
+      {c.k === "human"
+        ? REJECTS.map((t, j) => (
+            <span key={t} className={s.reject} style={{ top: `${22 + j * 24}%` }} data-reject>
+              {t}
+            </span>
+          ))
+        : null}
+      {c.k === "now" ? <span className={s.shutter} data-shutter /> : null}
+      {c.k === "own" ? (
+        <div className={s.offer} data-offer>
+          <div className={s.offerTop}>
+            <span className={s.soon}>Coming soon</span>
+            <span>Data offer</span>
+          </div>
+          <p className={s.offerText}>
+            <b>{OFFER.buyer}</b> wants to buy {OFFER.what}.
+          </p>
+          <div className={s.offerRow}>
+            <span className={`font-display ${s.price}`} data-price>
+              ${OFFER.price}
+            </span>
+            <span className={s.offerBtns} data-btns>
+              <span className={s.reject2}>Reject</span>
+              <span className={s.accept} data-accept>
+                Accept
+                <i className={s.tap} data-tap />
+              </span>
+            </span>
+            <span className={s.offerDone} data-done>
+              Accepted. ${OFFER.price} goes to you.
+            </span>
+          </div>
+        </div>
+      ) : null}
       {c.k === "order"
         ? ORDER_TAGS.map((t, j) => (
             <span key={t} className={`${s.tag} ${s.rowTag}`} style={{ top: `calc(50% + ${(j - 1) * 128}px)` }} data-tag>
@@ -250,31 +314,111 @@ function StackOverlay({ c }: { c: (typeof CHAPTERS)[number] }) {
   );
 }
 
+/** A pop in: small and blurred to full size. */
+function pop(el: HTMLElement | null, t: number, base = "") {
+  if (!el) return;
+  const e = ease(clamp(t));
+  const over = Math.sin(e * Math.PI) * 0.08; // a little overshoot
+  el.style.opacity = e.toFixed(3);
+  el.style.transform = `${base} scale(${(0.7 + 0.3 * e + over).toFixed(4)})`;
+  el.style.filter = e < 0.999 ? `blur(${((1 - e) * 8).toFixed(1)}px)` : "none";
+}
+
+/** Viewfinder corners: wide open, then they close in on the subject. */
+function drawCorners(v: HTMLElement, t: number, from: number[], to: number[], o: number) {
+  v.querySelectorAll<HTMLElement>("[data-corner]").forEach((c) => {
+    const k = c.dataset.corner ?? "tl";
+    const xi = k.endsWith("l") ? 0 : 1;
+    const yi = k.startsWith("t") ? 2 : 3;
+    c.style.opacity = o.toFixed(3);
+    c.style[xi === 0 ? "left" : "right"] = `${lerp(from[xi], to[xi], t).toFixed(2)}%`;
+    c.style[yi === 2 ? "top" : "bottom"] = `${lerp(from[yi], to[yi], t).toFixed(2)}%`;
+  });
+}
+
 function drawOverlay(v: HTMLElement, t: number) {
   const k = v.dataset.vis as ChapterKind;
   const chip = v.querySelector<HTMLElement>("[data-chip]");
-  if (k === "own" && chip) chip.style.opacity = bell(t, 0.8, 0.18).toFixed(3);
+  if (k === "own") {
+    // A buyer asks for your data; you see the price and say yes or no
+    const offer = v.querySelector<HTMLElement>("[data-offer]");
+    const arrive = win(t, 0.3, 0.46);
+    if (offer) settle(offer, arrive);
+    const price = v.querySelector<HTMLElement>("[data-price]");
+    if (price) price.textContent = `$${Math.round(OFFER.price * ease(win(t, 0.4, 0.56)))}`;
+    const tap = v.querySelector<HTMLElement>("[data-tap]");
+    const press = bell(t, 0.66, 0.03);
+    const acc = v.querySelector<HTMLElement>("[data-accept]");
+    if (acc) acc.style.transform = `scale(${(1 - press * 0.1).toFixed(3)})`;
+    if (tap) {
+      const r = win(t, 0.64, 0.74);
+      tap.style.opacity = (r > 0 && r < 1 ? 1 - r : 0).toFixed(3);
+      tap.style.transform = `translate(-50%,-50%) scale(${(0.3 + r * 2.2).toFixed(3)})`;
+    }
+    const done = ease(win(t, 0.72, 0.8));
+    const btns = v.querySelector<HTMLElement>("[data-btns]");
+    const doneEl = v.querySelector<HTMLElement>("[data-done]");
+    if (btns) btns.style.opacity = (1 - done).toFixed(3);
+    if (doneEl) {
+      doneEl.style.opacity = done.toFixed(3);
+      doneEl.style.transform = `translateY(${((1 - done) * 10).toFixed(1)}px)`;
+    }
+  }
   if (k === "human") {
-    // Face check: an oval locks onto the face, a line sweeps it, the oval turns pink when verified
+    // Face check: corners close in, an oval locks on, a line sweeps while the ring fills, then verified.
+    // Meanwhile bots, brand pages and fake profiles try to get in and bounce off.
+    drawCorners(v, ease(win(t, 0.12, 0.3)), [2, 2, 2, 2], [11, 21, 9, 23], win(t, 0.1, 0.16) * (1 - win(t, 0.7, 0.76)));
     const ring = v.querySelector<HTMLElement>("[data-ring]");
     const scan = v.querySelector<HTMLElement>("[data-scan]");
-    const on = ease(win(t, 0.18, 0.28));
+    const prog = v.querySelector<SVGElement>("[data-prog]");
+    const on = ease(win(t, 0.2, 0.3));
+    const fill = ease(win(t, 0.3, 0.68));
     const ok = t >= 0.68;
     if (ring) {
       ring.style.opacity = on.toFixed(3);
       ring.style.transform = `scale(${lerp(1.25, 1, on).toFixed(4)})`;
-      ring.style.borderColor = ok ? "#ff3366" : "rgba(242,241,236,0.9)";
+      ring.style.borderColor = ok ? "#ff3366" : "rgba(242,241,236,0.45)";
+    }
+    if (prog) {
+      prog.style.strokeDashoffset = (1 - fill).toFixed(4);
+      prog.style.opacity = on.toFixed(3);
     }
     if (scan) {
-      const sweep = win(t, 0.28, 0.66);
-      scan.style.top = `${(Math.sin(sweep * Math.PI * 2 - Math.PI / 2) * 0.5 + 0.5) * 100}%`;
-      scan.style.opacity = t > 0.27 && t < 0.67 ? "1" : "0";
+      const sweep = win(t, 0.3, 0.66);
+      scan.style.top = `${(Math.sin(sweep * Math.PI * 3 - Math.PI / 2) * 0.5 + 0.5) * 100}%`;
+      scan.style.opacity = t > 0.29 && t < 0.67 ? "1" : "0";
     }
-    if (chip) chip.style.opacity = win(t, 0.68, 0.76).toFixed(3);
+    const vw = v.offsetWidth || 300;
+    v.querySelectorAll<HTMLElement>("[data-reject]").forEach((pill, j) => {
+      const a = win(t, 0.24 + j * 0.13, 0.46 + j * 0.13);
+      const come = ease(win(a, 0, 0.45));
+      const hit = win(a, 0.45, 0.62);
+      const fall = ease(win(a, 0.62, 1));
+      const shake = Math.sin(hit * Math.PI * 6) * 7 * (1 - hit);
+      const x = (1 - come) * vw * 0.9 + shake + fall * 24;
+      pill.style.transform = `translate(calc(-55% + ${x.toFixed(1)}px), ${(fall * 70).toFixed(1)}px)`;
+      pill.style.opacity = (come * (1 - fall)).toFixed(3);
+      pill.style.filter = fall > 0.01 ? `blur(${(fall * 6).toFixed(1)}px)` : "none";
+      pill.dataset.blocked = String(hit > 0.05);
+    });
+    pop(chip, win(t, 0.68, 0.78), "translateX(-50%)");
   }
   if (k === "now") {
+    // A viewfinder: the shot is framed, the shutter is pressed, the live moment lands with its time
+    drawCorners(v, ease(win(t, 0.18, 0.4)), [-2, -2, -2, -2], [6, 6, 6, 6], win(t, 0.14, 0.2) * (1 - win(t, 0.54, 0.6)));
+    const shutter = v.querySelector<HTMLElement>("[data-shutter]");
+    if (shutter) {
+      const on = ease(win(t, 0.16, 0.26)) * (1 - ease(win(t, 0.58, 0.66)));
+      const press = bell(t, 0.5, 0.025);
+      shutter.style.opacity = on.toFixed(3);
+      shutter.style.transform = `translateX(-50%) translateY(${((1 - on) * 16).toFixed(1)}px) scale(${(1 - press * 0.16).toFixed(3)})`;
+      shutter.dataset.down = String(press > 0.3);
+    }
+    const blink = v.querySelector<HTMLElement>("[data-blink]");
+    if (blink) blink.style.opacity = bell(t, 0.515, 0.02).toFixed(3);
     const clock = v.querySelector<HTMLElement>("[data-clock]");
-    if (clock) clock.style.opacity = win(t, 0.52, 0.6).toFixed(3);
+    pop(clock, win(t, 0.56, 0.64));
+    pop(chip, win(t, 0.64, 0.74), "translateX(-50%)");
   }
   if (k === "order") {
     v.querySelectorAll<HTMLElement>("[data-tag]").forEach((g) => {
@@ -289,22 +433,34 @@ function stackActor(k: ChapterKind, j: number, t: number, box: { x: number; y: n
   let x = j * lerp(12, 40, fan);
   let y = -j * lerp(12, 18, fan);
   let z = -j * 90;
-  let o = 1;
+  const o = 1;
   let b = j * 1.2 * (1 - fan);
+  let br = 1;
   let sc = 1;
   let cx = 0;
   let cy = 0;
-  if (k === "own" && j === 0) {
-    const d = ease(win(t, 0.58, 0.78)); // delete: the top post lifts off and dissolves
-    o = 1 - d;
-    b = d * 14;
-    sc = lerp(1, 1.18, d);
-    y -= d * 30;
+  if (k === "own") {
+    // The stack lifts up and steps back as the offer comes in over it
+    const lift = ease(win(t, 0.3, 0.46));
+    y -= lift * 34;
+    z -= lift * 120;
+    br = lerp(1, 0.62, lift);
+    b += lift * 1.5;
+  }
+  if (k === "human" && j > 0) {
+    br = lerp(1, 0.6, ease(win(t, 0.2, 0.3)));
   }
   if (k === "now" && j === 0) {
-    const f = ease(win(t, 0.3, 0.55)); // the live photo comes into focus
+    // Handheld: the frame drifts and is out of focus until the shot is taken
+    const f = ease(win(t, 0.3, 0.5));
+    const held = 1 - ease(win(t, 0.46, 0.52));
+    x += Math.sin(t * 46) * 7 * held;
+    y += Math.cos(t * 37) * 5 * held;
     b = Math.max(b, (1 - f) * 7);
-    sc = lerp(1.06, 1, f);
+    sc = lerp(1.06, 1, f) - bell(t, 0.515, 0.03) * 0.03;
+  }
+  if (k === "now" && j > 0) {
+    br = lerp(1, 0.6, ease(win(t, 0.16, 0.26)) * (1 - ease(win(t, 0.6, 0.7))));
   }
   if (k === "order") {
     const e = ease(win(t, 0.1, 0.6)); // the pile sorts itself into a timeline
@@ -316,19 +472,11 @@ function stackActor(k: ChapterKind, j: number, t: number, box: { x: number; y: n
     cx = e * 0.03;
   }
   const cw = Math.min(box.w * 0.86, box.h * 0.8);
-  return { x: box.x + x, y: box.y + y, z, w: cw * sc, o, b, br: 1, g: 0, cx, cy };
+  return { x: box.x + x, y: box.y + y, z, w: cw * sc, o, b, br, g: 0, cx, cy };
 }
-
-/** Preview B (?v=b) shows the live site's own designs for the data and bots chapters. */
-const STAGE_KINDS: ChapterKind[] = ["own", "human"];
 
 export function MotionHome() {
   const rootRef = React.useRef<HTMLDivElement>(null);
-  const [variant, setVariant] = React.useState<"a" | "b">("a");
-  React.useEffect(() => {
-    if (new URLSearchParams(window.location.search).get("v") === "b") setVariant("b");
-  }, []);
-  const showsStage = (k: ChapterKind) => variant === "b" && STAGE_KINDS.includes(k);
   const endRef = React.useRef<HTMLElement>(null);
 
   const scrollToEnd = React.useCallback(() => {
@@ -370,6 +518,8 @@ export function MotionHome() {
 
     const phone = q("[data-phone]");
     const halo = q("[data-halo]");
+    const scr = q("[data-scr]");
+    const screenBack = q("[data-screen-back]");
     const slots = qa("[data-slot]");
 
     const track = q("[data-track]");
@@ -408,7 +558,7 @@ export function MotionHome() {
     const introActor = (i: number, p: number, W: number, H: number): Actor => {
       const c = FLIGHT[i];
       const z = c.z - (1 - p) * 6000;
-      const show = ease(win(p, 0.1, 0.26));
+      const show = ease(win(p, 0.08 + c.d * 0.1, 0.2 + c.d * 0.1));
       const fog = clamp((z + 6600) / 1600, 0, 1);
       const grey = ease(bell(p, 0.6, 0.1) * 1.6);
       const lit = ease(win(p, 0.74, 0.96));
@@ -416,7 +566,7 @@ export function MotionHome() {
         x: c.x * W * 0.5 + px * z * -0.02,
         y: c.y * H * 0.5 + py * z * -0.02,
         z,
-        w: flightW(W),
+        w: flightW(W) * c.s,
         o: show * fog,
         b: Math.min(8, Math.abs(z + 900) / 380),
         br: lerp(0.9, 0.35, grey) + lit * 0.2,
@@ -466,12 +616,6 @@ export function MotionHome() {
     const chaptersTarget = (i: number, cc: number, W: number, H: number): Actor => {
       const ci = Math.floor(i / 3);
       const k = CHAPTERS[ci].k;
-      if (variant === "b" && STAGE_KINDS.includes(k)) {
-        // This chapter shows the site's own design; its posts wait in the background
-        const sh = anchor(panels[ci], W, H);
-        const bd = backdropActor(i, W, H, 0, 0.35);
-        return { ...bd, x: bd.x + sh.x };
-      }
       const v = panels[ci]?.querySelector("[data-vis]");
       return stackActor(k, i % 3, chapterLocal(cc, ci), anchor(v, W, H));
     };
@@ -514,7 +658,7 @@ export function MotionHome() {
 
     let raf = 0;
     let lastClock = "";
-    const frame = () => {
+    const frame = (time: number) => {
       px = lerp(px, tx, 0.06);
       py = lerp(py, ty, 0.06);
       const W = window.innerWidth;
@@ -553,8 +697,21 @@ export function MotionHome() {
           phone.style.opacity = ease(win(p, 0, 0.2)).toFixed(3);
         }
         if (halo) halo.style.opacity = rise.toFixed(3);
+        if (screenBack && scr) {
+          // The white screen sits in the photo layer, just under the posts, following the phone as it rises
+          const r = scr.getBoundingClientRect();
+          const k = r.width / (scr.offsetWidth || 1);
+          const rad = parseFloat(getComputedStyle(scr).borderTopLeftRadius) || 0;
+          screenBack.style.opacity = phone ? phone.style.opacity : "1";
+          screenBack.style.width = `${r.width.toFixed(1)}px`;
+          screenBack.style.height = `${r.height.toFixed(1)}px`;
+          screenBack.style.borderRadius = `${(rad * k).toFixed(1)}px`;
+          screenBack.style.transform = `translate3d(${r.left.toFixed(1)}px,${r.top.toFixed(1)}px,0)`;
+        }
         settleWords(qa("[data-w]", scenes.what), win(p, 0.08, 0.4));
         qa("[data-body]", scenes.what).forEach((b) => settle(b, win(p, 0.32, 0.48)));
+      } else if (screenBack) {
+        screenBack.style.opacity = "0";
       }
 
       const pCh = scenes.chapters ? clamp(clockOf(scenes.chapters), 0, 1) : 0;
@@ -567,17 +724,12 @@ export function MotionHome() {
           const lp = chapterLocal(pCh, i);
           settleWords(qa("[data-w]", pn), win(lp, 0.05, 0.4));
           qa("[data-body]", pn).forEach((b) => settle(b, win(lp, 0.12, 0.32)));
-          const stage = pn.querySelector<HTMLElement>("[data-stage]");
-          if (stage) {
-            stage.style.setProperty("--pillar-local", clamp((lp - 0.08) / 0.8, 0, 1).toFixed(4));
-            stage.style.setProperty("--pillar-t", "1");
-            // Arrives the same way as every other element, then the design plays as you scroll
-            settle(stage, win(lp, 0, 0.3));
-          }
           const v = pn.querySelector<HTMLElement>("[data-vis]");
           if (v) {
             const inn = ease(win(lp, 0, 0.3));
-            v.style.transform = `translate3d(${((1 - inn) * 60 + px * 8).toFixed(1)}px,${(py * 6).toFixed(1)}px,0)`;
+            // A slow idle float keeps the stack alive even between scrolls; the cards follow it
+            const bob = reduce ? 0 : Math.sin(time / 1300 + i * 1.7) * 6;
+            v.style.transform = `translate3d(${((1 - inn) * 60 + px * 8).toFixed(1)}px,${(py * 6 + bob).toFixed(1)}px,0)`;
             drawOverlay(v, lp);
           }
         });
@@ -672,7 +824,7 @@ export function MotionHome() {
           x: c.x * W * 0.5 + px * z * -0.02,
           y: c.y * H * 0.5 + py * z * -0.02,
           z,
-          w: flightW(W),
+          w: flightW(W) * c.s,
           o: ease(win(pi, 0.1, 0.26)) * fog,
           b: Math.min(8, Math.abs(z + 900) / 380),
           br: lerp(0.9, 0.35, grey) + lit * 0.2,
@@ -696,7 +848,7 @@ export function MotionHome() {
       window.cancelAnimationFrame(raf);
       window.removeEventListener("pointermove", onMove);
     };
-  }, [variant]);
+  }, []);
 
   return (
     <div ref={rootRef} className={s.root}>
@@ -714,6 +866,7 @@ export function MotionHome() {
 
       {/* The cast: real posts that travel through every scene */}
       <div className={s.actors} aria-hidden>
+        <div className={s.screenBack} data-screen-back />
         {EXTRAS.map((src, i) => (
           <div key={`x${i}`} className={s.actor} data-extra>
             <img src={src} alt="" decoding="async" />
@@ -778,7 +931,7 @@ export function MotionHome() {
                 </p>
               </div>
               <div className={s.phone} data-phone>
-                <div className={s.scr}>
+                <div className={s.scr} data-scr>
                   <span className={`font-display ${s.scrTitle}`}>Discover</span>
                   {SLOT_ACTORS.map((a) => (
                     <div key={a} className={s.slot} data-slot />
@@ -807,19 +960,8 @@ export function MotionHome() {
                       <p className={s.p} data-body>
                         {c.body}
                       </p>
-                      {c.note ? (
-                        <p className={s.note} data-body>
-                          {c.note}
-                        </p>
-                      ) : null}
                     </div>
-                    {showsStage(c.k) ? (
-                      <div className={s.stageHost} data-stage>
-                        {c.k === "own" ? <PowerStage /> : <PeopleStage />}
-                      </div>
-                    ) : (
-                      <StackOverlay c={c} />
-                    )}
+                    <StackOverlay c={c} />
                   </div>
                 </div>
               ))}

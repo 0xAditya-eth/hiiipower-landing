@@ -259,17 +259,6 @@
 .copy {
   position: relative;
 }
-.note {
-  display: inline-block;
-  margin: 1rem 0 0;
-  padding: 0.4rem 0.85rem;
-  border: 1px solid rgba(255, 51, 102, 0.55);
-  border-radius: 999px;
-  font-size: 0.92rem;
-  color: rgba(242, 241, 236, 0.8);
-  opacity: 0;
-  will-change: transform, opacity, filter;
-}
 .p {
   margin: 1.1rem 0 0;
   max-width: 30ch;
@@ -335,6 +324,7 @@
   font-weight: 600;
   font-size: 17px;
   letter-spacing: -0.01em;
+  color: #060606;
 }
 .slot {
   border-radius: 12px;
@@ -485,12 +475,215 @@
   opacity: 0;
   z-index: 3;
 }
-.flash {
+/* Viewfinder corners, drawn as L shapes */
+.corner {
   position: absolute;
-  inset: 0;
-  background: #fff;
+  width: 22px;
+  height: 22px;
+  border: 0 solid #f2f1ec;
   opacity: 0;
   z-index: 3;
+  filter: drop-shadow(0 0 6px rgba(0, 0, 0, 0.5));
+}
+.tl {
+  border-top-width: 3px;
+  border-left-width: 3px;
+  border-top-left-radius: 8px;
+}
+.tr {
+  border-top-width: 3px;
+  border-right-width: 3px;
+  border-top-right-radius: 8px;
+}
+.bl {
+  border-bottom-width: 3px;
+  border-left-width: 3px;
+  border-bottom-left-radius: 8px;
+}
+.br {
+  border-bottom-width: 3px;
+  border-right-width: 3px;
+  border-bottom-right-radius: 8px;
+}
+/* The face check's progress ring, on top of the oval */
+.ringSvg {
+  position: absolute;
+  left: 16%;
+  top: 14%;
+  width: 58%;
+  height: 58%;
+  overflow: visible;
+  z-index: 3;
+  pointer-events: none;
+}
+.ringSvg ellipse {
+  fill: none;
+  stroke: #ff3366;
+  stroke-width: 3;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  stroke-linecap: round;
+  opacity: 0;
+  filter: drop-shadow(0 0 6px rgba(255, 51, 102, 0.7));
+}
+/* Accounts that try to get in and bounce off */
+.reject {
+  position: absolute;
+  left: 100%;
+  z-index: 6;
+  padding: 7px 13px;
+  border-radius: 99px;
+  background: rgba(20, 20, 22, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #f2f1ec;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+  will-change: transform, opacity, filter;
+}
+.reject[data-blocked="true"] {
+  background: rgba(60, 8, 20, 0.92);
+  border-color: #ff3366;
+  color: #ff8fab;
+  text-decoration: line-through;
+}
+/* Camera: a shutter button, and a short dark blink when the photo is taken */
+.blink {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(closest-side, transparent 30%, #000 100%);
+  opacity: 0;
+  z-index: 4;
+}
+.shutter {
+  position: absolute;
+  left: 50%;
+  bottom: -64px;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  border: 4px solid #f2f1ec;
+  z-index: 6;
+  opacity: 0;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+.shutter::after {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  background: #f2f1ec;
+  transition: background-color 0.1s;
+}
+.shutter[data-down="true"]::after {
+  background: #ff3366;
+}
+/* Data offer card */
+.offer {
+  position: absolute;
+  left: 50%;
+  bottom: -8%;
+  width: min(340px, 96%);
+  margin-left: calc(min(340px, 96%) / -2);
+  z-index: 6;
+  padding: 14px 16px 14px;
+  border-radius: 20px;
+  background: rgba(18, 18, 20, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 51, 102, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  opacity: 0;
+  will-change: transform, opacity, filter;
+}
+.offerTop {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #8c8b85;
+}
+.soon {
+  color: #ff3366;
+  font-weight: 700;
+}
+.offerText {
+  margin: 8px 0 10px;
+  font-size: 14px;
+  line-height: 1.35;
+  color: rgba(242, 241, 236, 0.82);
+}
+.offerText b {
+  color: #f2f1ec;
+}
+.offerRow {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 36px;
+}
+.price {
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.offerBtns {
+  display: flex;
+  gap: 8px;
+}
+.reject2,
+.accept {
+  position: relative;
+  padding: 8px 14px;
+  border-radius: 99px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.reject2 {
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: rgba(242, 241, 236, 0.8);
+}
+.accept {
+  background: #ff3366;
+  color: #fff;
+}
+.tap {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.55);
+  opacity: 0;
+  pointer-events: none;
+}
+.offerDone {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  margin-top: -10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #ff3366;
+  opacity: 0;
+}
+/* White phone screen, drawn behind the posts so they show on it */
+.screenBack {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 5990;
+  background: #fff;
+  opacity: 0;
+  will-change: transform, opacity;
 }
 
 /* ---------- horizontal chapters ---------- */
@@ -698,10 +891,6 @@
     font-size: 1rem;
     line-height: 1.45;
   }
-  .note {
-    margin-top: 0.6rem;
-    font-size: 0.82rem;
-  }
   .split {
     padding-top: 5.25rem;
     padding-bottom: 4.75rem;
@@ -740,6 +929,34 @@
     font-size: 12.5px;
     padding: 6px 11px;
   }
+  .offer {
+    padding: 11px 12px;
+    border-radius: 16px;
+  }
+  .offerText {
+    font-size: 12.5px;
+    margin: 6px 0 8px;
+  }
+  .price {
+    font-size: 22px;
+  }
+  .reject2,
+  .accept {
+    padding: 6px 11px;
+    font-size: 12px;
+  }
+  .offerDone {
+    font-size: 12.5px;
+  }
+  .reject {
+    font-size: 12px;
+    padding: 6px 10px;
+  }
+  .shutter {
+    width: 44px;
+    height: 44px;
+    bottom: -52px;
+  }
 }
 @media (max-width: 760px) and (max-height: 700px) {
   .vis {
@@ -750,21 +967,6 @@
   }
 }
 
-/* ---------- preview B: the live site's own designs ---------- */
-.stageHost {
-  position: relative;
-  justify-self: stretch;
-  align-self: stretch;
-  min-height: min(440px, 44svh);
-  z-index: 2;
-  opacity: 0;
-  will-change: transform, opacity, filter;
-}
-@media (max-width: 760px) {
-  .stageHost {
-    min-height: 38svh;
-  }
-}
 
 /* ---------- live tag ---------- */
 .live::before {
