@@ -200,24 +200,6 @@ function anchor(el: Element | null | undefined, W: number, H: number) {
   return { x: r.left + r.width / 2 - W / 2, y: r.top + r.height / 2 - H / 2, w: r.width, h: r.height };
 }
 
-/** Resting points (in vh from the top of each scene) that the page snaps to, one per swipe. */
-const SNAPS: Record<string, number[]> = {
-  intro: [0, 135, 198, 312, 432],
-  what: [46],
-  chapters: [61, 190, 318, 447],
-  steps: [121],
-  end: [65, 200],
-};
-function Snaps({ id }: { id: string }) {
-  return (
-    <>
-      {SNAPS[id].map((top) => (
-        <i key={top} className={s.snap} style={{ top: `${top}vh` }} aria-hidden />
-      ))}
-    </>
-  );
-}
-
 function Words({ text }: { text: string }) {
   const parts = text.split(" ");
   return (
@@ -412,8 +394,6 @@ export function MotionHome() {
       ty = (e.clientY / window.innerHeight) * 2 - 1;
     };
     if (finePointer && !reduce) window.addEventListener("pointermove", onMove);
-    // One swipe, one step: the page snaps to the resting point of each part
-    document.documentElement.style.scrollSnapType = "y mandatory";
 
     /** Scene clock: 0 when the scene's top enters at the bottom, 1 when its sticky part ends. */
     const clockOf = (el: HTMLElement | null) => {
@@ -715,7 +695,6 @@ export function MotionHome() {
     return () => {
       window.cancelAnimationFrame(raf);
       window.removeEventListener("pointermove", onMove);
-      document.documentElement.style.scrollSnapType = "";
     };
   }, [variant]);
 
@@ -754,8 +733,7 @@ export function MotionHome() {
 
       <main>
         {/* 1. Hero + film: letters fly apart, posts fly in facing the screen */}
-        <section className={s.scene} style={{ height: "620vh" }} data-scene="intro">
-          <Snaps id="intro" />
+        <section className={s.scene} style={{ height: "380vh" }} data-scene="intro">
           <div className={s.stick}>
             <div className={s.tint} data-tint />
             <div className={s.vignette} />
@@ -788,8 +766,7 @@ export function MotionHome() {
         </section>
 
         {/* 2. What it is: the same posts land in the phone's feed */}
-        <section className={s.scene} style={{ height: "280vh" }} data-scene="what">
-          <Snaps id="what" />
+        <section className={s.scene} style={{ height: "200vh" }} data-scene="what">
           <div className={s.stick}>
             <div className={s.split}>
               <div className={s.copy}>
@@ -817,8 +794,7 @@ export function MotionHome() {
         </section>
 
         {/* 3. Chapters: the posts leave the phone and become each chapter's stack */}
-        <section className={s.scene} style={{ height: "560vh" }} data-scene="chapters">
-          <Snaps id="chapters" />
+        <section className={s.scene} style={{ height: "380vh" }} data-scene="chapters">
           <div className={s.stick}>
             <div className={s.track} data-track>
               {CHAPTERS.map((c) => (
@@ -857,8 +833,7 @@ export function MotionHome() {
         </section>
 
         {/* 4. How you get in: the posts drift behind the steps */}
-        <section className={s.scene} style={{ height: "260vh" }} data-scene="steps">
-          <Snaps id="steps" />
+        <section className={s.scene} style={{ height: "170vh" }} data-scene="steps">
           <div className={s.stick}>
             <div className={s.stepsWrap}>
               <h2 className={`font-display ${s.h2}`}>
@@ -878,8 +853,7 @@ export function MotionHome() {
         </section>
 
         {/* 5. End: more and more posts fill in behind the app links */}
-        <section ref={endRef} className={s.scene} style={{ height: "300vh" }} data-scene="end">
-          <Snaps id="end" />
+        <section ref={endRef} className={s.scene} style={{ height: "200vh" }} data-scene="end">
           <div className={s.stick}>
             <div className={s.endCopy}>
               <h2 className={`font-display ${s.h2}`}>
@@ -897,7 +871,6 @@ export function MotionHome() {
       </main>
 
       <div className={s.footer}>
-        <i className={s.snapEnd} aria-hidden />
         <CompanyFooterLine />
       </div>
     </div>

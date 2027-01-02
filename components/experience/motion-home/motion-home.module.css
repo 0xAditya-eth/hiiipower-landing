@@ -298,9 +298,22 @@
   aspect-ratio: 9 / 19;
   border-radius: 48px;
   padding: 7px;
-  background: linear-gradient(150deg, #4a4a4c 0%, #1b1b1d 18%, #0c0c0d 50%, #1b1b1d 82%, #3a3a3c 100%);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14), 0 0 0 1px rgba(0, 0, 0, 0.9), 0 60px 120px rgba(0, 0, 0, 0.65);
+  background: transparent;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.9), 0 60px 120px rgba(0, 0, 0, 0.65);
   will-change: transform, opacity;
+}
+/* The metal rim is drawn as a ring only, so the screen stays see-through and the posts show in it */
+.phone::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: inherit;
+  background: linear-gradient(150deg, #4a4a4c 0%, #1b1b1d 18%, #0c0c0d 50%, #1b1b1d 82%, #3a3a3c 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
 }
 .scr {
   position: relative;
@@ -766,22 +779,3 @@
   vertical-align: 1px;
 }
 
-/* ---------- one swipe, one step ---------- */
-.snap {
-  position: absolute;
-  left: 0;
-  width: 1px;
-  height: 1px;
-  scroll-snap-align: start;
-  scroll-snap-stop: always;
-  pointer-events: none;
-}
-.snapEnd {
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  width: 1px;
-  height: 1px;
-  scroll-snap-align: end;
-  pointer-events: none;
-}
